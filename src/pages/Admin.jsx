@@ -991,7 +991,7 @@ function Admin() {
                     {editingEnquiry.type === 'appointment' ? (
                       <>
                         <label className="grid gap-1.5 text-sm font-semibold text-slate-700">
-                          Doctor
+                          Assigned doctor
                           <select
                             className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-normal outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10"
                             onChange={(event) =>
@@ -1000,10 +1000,9 @@ function Admin() {
                                 doctor: event.target.value,
                               }))
                             }
-                            required
                             value={editForm.doctor || ''}
                           >
-                            <option disabled value="">Select a doctor</option>
+                            <option value="">Not assigned yet</option>
                             {doctors.map((doctor) => {
                               const option = `${doctor.name} - ${doctor.speciality}`
                               return <option key={option} value={option}>{option}</option>
@@ -1011,7 +1010,7 @@ function Admin() {
                           </select>
                         </label>
                         <label className="grid gap-1.5 text-sm font-semibold text-slate-700">
-                          Preferred date
+                          Confirmed appointment date
                           <input
                             className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-normal outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10"
                             onChange={(event) =>
@@ -1020,7 +1019,6 @@ function Admin() {
                                 preferredDate: event.target.value,
                               }))
                             }
-                            required
                             type="date"
                             value={editForm.preferredDate || ''}
                           />
@@ -1159,10 +1157,10 @@ function Admin() {
                           {item.type === 'appointment' ? (
                             <>
                               <p className="truncate text-sm font-semibold text-slate-800" title={item.doctor}>
-                                {item.doctor}
+                                {item.doctor || 'Doctor not assigned yet'}
                               </p>
                               <p className="mt-1 text-xs text-slate-500">
-                                {item.preferredDate}
+                                {item.preferredDate || 'Appointment date to be confirmed'}
                               </p>
                               {(item.patientAvailability || item.preferredTime) && (
                                 <p className="mt-1 text-xs text-slate-600">
@@ -1303,12 +1301,20 @@ function Admin() {
                         </p>
                         {item.type === 'appointment' ? (
                           <div className="mt-2">
-                            <p className="font-semibold leading-5 text-slate-900">{item.doctor}</p>
+                            <p className="font-semibold leading-5 text-slate-900">
+                              {item.doctor || 'Doctor not assigned yet'}
+                            </p>
                             <div className="mt-2 flex flex-wrap gap-2">
-                              <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-600">
-                                <TbCalendarClock aria-hidden="true" className="h-3.5 w-3.5 text-teal-700" />
-                                {item.preferredDate}
-                              </span>
+                              {item.preferredDate ? (
+                                <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-600">
+                                  <TbCalendarClock aria-hidden="true" className="h-3.5 w-3.5 text-teal-700" />
+                                  {item.preferredDate}
+                                </span>
+                              ) : (
+                                <span className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-800">
+                                  Appointment date to be confirmed
+                                </span>
+                              )}
                               {(item.patientAvailability || item.preferredTime) && (
                                 <span className="rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-600">
                                   Available: {item.patientAvailability || item.preferredTime}

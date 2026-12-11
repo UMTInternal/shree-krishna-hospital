@@ -82,22 +82,30 @@ export function validateEnquiry(body) {
   }
 
   if (type === 'appointment') {
-    const doctor = getText(body.doctor, 160)
-    const preferredDate = body.preferredDate
+    const hasDoctor = body.doctor !== undefined && body.doctor !== null && body.doctor !== ''
+    const doctor = hasDoctor ? getText(body.doctor, 160) : null
+    const hasPreferredDate =
+      body.preferredDate !== undefined &&
+      body.preferredDate !== null &&
+      body.preferredDate !== ''
+    const preferredDate = hasPreferredDate ? body.preferredDate : null
     const patientAvailability = getText(body.patientAvailability, 160)
 
-    if (!doctorOptions.has(doctor)) {
+    if (hasDoctor && (!doctor || !doctorOptions.has(doctor))) {
       return { error: 'Choose a doctor from the list.' }
     }
-    if (!isValidDate(preferredDate) || preferredDate < getIndiaToday()) {
+    if (
+      hasPreferredDate &&
+      (!isValidDate(preferredDate) || preferredDate < getIndiaToday())
+    ) {
       return { error: 'Choose a valid appointment date that is today or later.' }
     }
     if (!patientAvailability) {
       return { error: 'Tell us when you are available for an appointment (up to 160 characters).' }
     }
 
-    enquiry.doctor = doctor
-    enquiry.preferredDate = preferredDate
+    if (doctor) enquiry.doctor = doctor
+    if (preferredDate) enquiry.preferredDate = preferredDate
     enquiry.patientAvailability = patientAvailability
     const message = getText(body.message, 1000)
     if (body.message && !message) {
@@ -338,8 +346,8 @@ export function createApp({
 
       if (existing.type === 'appointment') {
         Object.assign(updatedFields, {
-          doctor,
-          preferredDate,
+          doctor: doctor || null,
+          preferredDate: preferredDate || null,
           patientAvailability,
           preferredTime: null,
           nextAvailable: null,
@@ -395,8 +403,21 @@ export function createApp({
         return response.status(400).json({ error: 'Choose a valid enquiry status.' })
       }
 
+      const objectId = new ObjectId(id)
+      if (status === 'confirmed') {
+        const enquiry = await enquiries.findOne({ _id: objectId })
+        if (!enquiry) {
+          return response.status(404).json({ error: 'Enquiry not found.' })
+        }
+        if (enquiry.type === 'appointment' && (!enquiry.doctor || !enquiry.preferredDate)) {
+          return response.status(400).json({
+            error: 'Assign an available doctor and appointment date before confirming.',
+          })
+        }
+      }
+
       const result = await enquiries.updateOne(
-        { _id: new ObjectId(id) },
+        { _id: objectId },
         { $set: { status, updatedAt: new Date() } }
       )
 

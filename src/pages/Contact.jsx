@@ -1,19 +1,11 @@
 import { useEffect, useState } from 'react'
 import { TbArrowRight, TbClockHour4, TbExternalLink, TbMapPin, TbPhoneCall } from 'react-icons/tb'
 import { appointmentPhones, emergencyContact, hospitalHelplines } from '../data/hospitalPhones.js'
-import { doctors } from '../data/doctors.js'
 
 const contactGroups = [
   { label: 'Helpline', phones: hospitalHelplines },
   { label: 'Appointments', phones: appointmentPhones },
 ]
-
-function getLocalDateInputValue() {
-  const now = new Date()
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 10)
-}
 
 const Contact = () => {
   const [requestType, setRequestType] = useState('appointment')
@@ -48,8 +40,6 @@ const Contact = () => {
     }
 
     if (requestType === 'appointment') {
-      payload.doctor = formData.get('doctor')
-      payload.preferredDate = formData.get('preferredDate')
       payload.patientAvailability = formData.get('patientAvailability')
       payload.message = formData.get('message')
     } else {
@@ -181,7 +171,7 @@ const Contact = () => {
               Send an appointment request
             </h2>
             <p className="mt-3 text-sm leading-6 text-slate-600">
-              Send an appointment request or a general enquiry. The hospital team will contact you to follow up.
+              Share when you are available. Our team will check doctor availability and contact you to confirm an appointment.
             </p>
 
             <form onSubmit={handleEnquirySubmit} className="mt-5 grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -233,34 +223,6 @@ const Contact = () => {
 
               {requestType === 'appointment' ? (
                 <>
-                  <label className="grid min-w-0 gap-2 text-sm font-semibold text-slate-700">
-                    Doctor
-                    <select
-                      className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 font-normal outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
-                      name="doctor"
-                      required
-                      defaultValue=""
-                    >
-                      <option value="" disabled>Select a doctor</option>
-                      {doctors.map((doctor) => (
-                        <option key={doctor.id} value={`${doctor.name} - ${doctor.speciality}`}>
-                          {doctor.name} - {doctor.speciality}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label className="grid min-w-0 gap-2 text-sm font-semibold text-slate-700">
-                    Preferred date
-                    <input
-                      className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2.5 font-normal outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
-                      min={getLocalDateInputValue()}
-                      name="preferredDate"
-                      type="date"
-                      required
-                    />
-                  </label>
-
                   <div className="grid grid-cols-2 gap-4 sm:contents">
                     <label className="grid min-w-0 gap-2 text-sm font-semibold text-slate-700">
                       When are you available?
@@ -268,7 +230,7 @@ const Contact = () => {
                         className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2.5 font-normal outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                         maxLength={160}
                         name="patientAvailability"
-                        placeholder="e.g. weekdays after 4 PM or mornings"
+                        placeholder="e.g. weekdays after 4 PM, or any weekday morning"
                         required
                         type="text"
                       />

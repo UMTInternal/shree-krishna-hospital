@@ -10,7 +10,7 @@ React/Vite frontend with an Express API and a MongoDB-backed enquiries dashboard
 4. Run `npm run dev`. The website opens at `http://localhost:5174`; the API runs on port `3001`.
 5. Open `http://localhost:5174/admin` and sign in with the admin credentials from `.env`.
 
-The public form accepts appointment requests and general enquiries. Requests are saved in the `enquiries` collection in the database named by `MONGODB_DATABASE`. Admins can filter requests, update their status, edit enquiry details, or permanently delete entries.
+The public form accepts appointment requests and general enquiries. Appointment requests include the patient's availability; admins check doctor availability, assign a doctor and appointment date, then mark the request confirmed. Requests are saved in the `enquiries` collection in the database named by `MONGODB_DATABASE`. Admins can filter requests, update their status, edit enquiry details, or permanently delete entries.
 
 ## Production
 

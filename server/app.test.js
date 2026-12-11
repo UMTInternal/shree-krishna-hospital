@@ -8,20 +8,19 @@ import { createApp, validateEnquiry } from './app.js'
 const futureDate = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
 const laterDate = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
 
-test('accepts an appointment request for a listed doctor', () => {
+test('accepts an appointment availability request without assigning a doctor or date', () => {
   const result = validateEnquiry({
     type: 'appointment',
     name: 'Test Patient',
     phone: '+91 98765 43210',
-    doctor: 'Dr. Deepak Barodiya - Child Specialist',
-    preferredDate: futureDate,
     patientAvailability: 'Weekdays after 4 PM',
     message: 'Please call before confirming.',
   })
 
   assert.equal(result.error, undefined)
   assert.equal(result.enquiry.status, 'new')
-  assert.equal(result.enquiry.doctor, 'Dr. Deepak Barodiya - Child Specialist')
+  assert.equal(result.enquiry.doctor, undefined)
+  assert.equal(result.enquiry.preferredDate, undefined)
   assert.equal(result.enquiry.patientAvailability, 'Weekdays after 4 PM')
   assert.equal(result.enquiry.phone, '+919876543210')
   assert.equal(result.enquiry.message, 'Please call before confirming.')
@@ -32,8 +31,6 @@ test('requires a patient availability preference for appointments', () => {
     type: 'appointment',
     name: 'Test Patient',
     phone: '9876543210',
-    doctor: 'Dr. Deepak Barodiya - Child Specialist',
-    preferredDate: futureDate,
   })
 
   assert.match(result.error, /when you are available/)
@@ -44,8 +41,6 @@ test('rejects patient availability preferences longer than 160 characters', () =
     type: 'appointment',
     name: 'Test Patient',
     phone: '9876543210',
-    doctor: 'Dr. Deepak Barodiya - Child Specialist',
-    preferredDate: futureDate,
     patientAvailability: 'a'.repeat(161),
   })
 
@@ -228,10 +223,8 @@ test('admin can edit and permanently delete an enquiry', async () => {
       type: 'appointment',
       name: 'Original Name',
       phone: '9876543210',
-      status: 'contacted',
-      doctor: 'Dr. Deepak Barodiya - Child Specialist',
-      preferredDate: futureDate,
-      preferredTime: null,
+      status: 'new',
+      patientAvailability: 'Weekdays after 4 PM',
       createdAt: originalCreatedAt,
       updatedAt: originalCreatedAt,
     },
@@ -288,6 +281,17 @@ test('admin can edit and permanently delete an enquiry', async () => {
     assert.equal(invalidEditResponse.status, 400)
     assert.equal(state.enquiry.name, 'Original Name')
 
+    const prematureConfirmationResponse = await fetch(
+      `${baseUrl}/api/admin/enquiries/${id}/status`,
+      {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ status: 'confirmed' }),
+      }
+    )
+    assert.equal(prematureConfirmationResponse.status, 400)
+    assert.equal(state.enquiry.status, 'new')
+
     const editResponse = await fetch(`${baseUrl}/api/admin/enquiries/${id}`, {
       method: 'PATCH',
       headers,
@@ -302,10 +306,20 @@ test('admin can edit and permanently delete an enquiry', async () => {
     })
     assert.equal(editResponse.status, 200)
     assert.equal(state.enquiry.name, 'Updated Name')
+    assert.equal(state.enquiry.doctor, 'Dr. Deepak Barodiya - Child Specialist')
     assert.equal(state.enquiry.preferredDate, laterDate)
     assert.equal(state.enquiry.patientAvailability, 'Weekdays after 5 PM')
     assert.equal(state.enquiry.followUpNote, 'Spoke with patient; plans to visit on Friday.')
-    assert.equal(state.enquiry.status, 'contacted')
+    const confirmationResponse = await fetch(
+      `${baseUrl}/api/admin/enquiries/${id}/status`,
+      {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ status: 'confirmed' }),
+      }
+    )
+    assert.equal(confirmationResponse.status, 200)
+    assert.equal(state.enquiry.status, 'confirmed')
     assert.equal(state.enquiry.createdAt, originalCreatedAt)
 
     const deleteResponse = await fetch(`${baseUrl}/api/admin/enquiries/${id}`, {
