@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { TbArrowRight, TbClockHour4, TbExternalLink, TbMapPin, TbPhoneCall } from 'react-icons/tb'
+import TimeInput from '../components/TimeInput.jsx'
 import { appointmentPhones, emergencyContact, hospitalHelplines } from '../data/hospitalPhones.js'
 
 const contactGroups = [
@@ -16,6 +17,7 @@ function getLocalDateInputValue() {
 
 const Contact = () => {
   const [requestType, setRequestType] = useState('appointment')
+  const [patientPreferredTime, setPatientPreferredTime] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submission, setSubmission] = useState(null)
 
@@ -76,6 +78,7 @@ const Contact = () => {
       }
 
       form.reset()
+      setPatientPreferredTime('')
       setRequestType('appointment')
       nextSubmission = {
         type: 'success',
@@ -231,7 +234,7 @@ const Contact = () => {
 
               {requestType === 'appointment' ? (
                 <>
-                  <div className="grid grid-cols-2 gap-4 sm:contents">
+                  <div className="grid gap-4 sm:contents">
                     <label className="grid min-w-0 gap-2 text-sm font-semibold text-slate-700">
                       Preferred availability date
                       <input
@@ -244,11 +247,13 @@ const Contact = () => {
                     </label>
                     <label className="grid min-w-0 gap-2 text-sm font-semibold text-slate-700">
                       Preferred availability time
-                      <input
-                        className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2.5 font-normal outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
+                      <TimeInput
+                        ariaLabel="Preferred availability time"
+                        key={patientPreferredTime || 'empty'}
                         name="patientPreferredTime"
+                        onChange={setPatientPreferredTime}
                         required
-                        type="time"
+                        value={patientPreferredTime}
                       />
                     </label>
                     <label className="grid min-w-0 gap-2 text-sm font-semibold text-slate-700">

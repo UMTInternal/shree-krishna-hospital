@@ -19,7 +19,9 @@ import {
   TbX,
 } from 'react-icons/tb'
 import hospitalLogo from '../assets/hospital.png'
+import TimeInput from '../components/TimeInput.jsx'
 import { doctors } from '../data/doctors.js'
+import { formatTime } from '../utils/time.js'
 
 const pageSize = 20
 const statuses = ['new', 'contacted', 'confirmed', 'completed', 'cancelled']
@@ -87,13 +89,14 @@ function formatDate(value) {
   return new Intl.DateTimeFormat('en-IN', {
     dateStyle: 'medium',
     timeStyle: 'short',
+    hour12: true,
   }).format(new Date(value))
 }
 
 function getPatientAvailability(enquiry) {
   const date = enquiry.patientPreferredDate || enquiry.preferredDate
   const time = enquiry.patientPreferredTime || enquiry.preferredTime
-  return enquiry.patientAvailability || [date, time].filter(Boolean).join(' · ')
+  return enquiry.patientAvailability || [date, formatTime(time)].filter(Boolean).join(' · ')
 }
 
 function getEditFormValues(enquiry) {
@@ -183,6 +186,20 @@ function Admin() {
       active = false
     }
   }, [])
+
+  useEffect(() => {
+    if (!editingEnquiry) return undefined
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && !isSavingEdit) {
+        setEditingEnquiry(null)
+        setEditError('')
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [editingEnquiry, isSavingEdit])
 
   const loadEnquiries = async (filters = {}) => {
     setIsLoading(true)
@@ -869,14 +886,32 @@ function Admin() {
                     <div>
                       <h2 className="text-lg font-bold text-slate-900">Enquiry inbox</h2>
                       <p className="mt-1 text-sm text-slate-500">
-                        Newest requests first. Review details and update follow-up status.
+                        Search, filter, and review patient requests.
                       </p>
                     </div>
                   </div>
-                  <span className="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 ring-1 ring-inset ring-emerald-100">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    Secure inbox
-                  </span>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <span className="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 ring-1 ring-inset ring-emerald-100">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      Secure inbox
+                    </span>
+                    <label className="grid min-w-[170px] gap-1.5 text-xs font-semibold text-slate-600">
+                      Sort by date
+                      <select
+                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10"
+                        onChange={(event) => {
+                          const nextSortOrder = event.target.value
+                          setSortOrder(nextSortOrder)
+                          setPage(1)
+                          loadEnquiries({ sort: nextSortOrder, page: 1 })
+                        }}
+                        value={sortOrder}
+                      >
+                        <option value="newest">Newest first</option>
+                        <option value="oldest">Oldest first</option>
+                      </select>
+                    </label>
+                  </div>
                 </div>
 
                 <form
@@ -982,22 +1017,6 @@ function Admin() {
                       value={toDateFilter}
                     />
                   </label>
-                  <label className="grid min-w-[150px] flex-[0_1_170px] gap-1.5 text-xs font-semibold text-slate-600">
-                    Sort by date
-                    <select
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10"
-                      onChange={(event) => {
-                        const nextSortOrder = event.target.value
-                        setSortOrder(nextSortOrder)
-                        setPage(1)
-                        loadEnquiries({ sort: nextSortOrder, page: 1 })
-                      }}
-                      value={sortOrder}
-                    >
-                      <option value="newest">Newest first</option>
-                      <option value="oldest">Oldest first</option>
-                    </select>
-                  </label>
                   {(searchInput || typeFilter || statusFilter || fromDateFilter || toDateFilter || sortOrder !== 'newest') && (
                     <button
                       className="shrink-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-teal-200 hover:text-teal-800"
@@ -1041,22 +1060,44 @@ function Admin() {
               )}
 
               {editingEnquiry && (
+                <div
+                  className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 p-4"
+                  onClick={(event) => {
+                    if (event.target === event.currentTarget && !isSavingEdit) cancelEditing()
+                  }}
+                >
                 <section
                   aria-labelledby="edit-enquiry-heading"
-                  className="mx-5 mt-5 rounded-2xl border border-teal-100 bg-[#f4faf9] p-5 sm:mx-7 sm:p-6"
+                  aria-modal="true"
+                  className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6"
+                  role="dialog"
                 >
-                  <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
+                  <div className="flex items-start justify-between gap-4">
                     <div>
                       <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-teal-800">
-                        Update patient details
+                        Patient request
                       </p>
                       <h2 className="mt-1 text-lg font-bold text-slate-900" id="edit-enquiry-heading">
                         Edit {editingEnquiry.type === 'appointment' ? 'appointment' : 'enquiry'}
                       </h2>
+                      <p className="mt-1 text-sm text-slate-500">
+                        Update the details, then save your changes.
+                      </p>
                     </div>
-                    <span className="w-fit rounded-full bg-white px-3 py-1 text-xs font-bold capitalize text-slate-600 ring-1 ring-slate-200">
-                      {editingEnquiry.status}
-                    </span>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className="w-fit rounded-full bg-slate-50 px-3 py-1 text-xs font-bold capitalize text-slate-600 ring-1 ring-slate-200">
+                        {editingEnquiry.status}
+                      </span>
+                      <button
+                        aria-label="Close edit form"
+                        className="grid h-9 w-9 place-items-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
+                        disabled={isSavingEdit}
+                        onClick={cancelEditing}
+                        type="button"
+                      >
+                        <TbX aria-hidden="true" className="h-5 w-5" />
+                      </button>
+                    </div>
                   </div>
                   <form className="mt-5 grid gap-4 sm:grid-cols-2" onSubmit={saveEnquiry}>
                     <label className="grid gap-1.5 text-sm font-semibold text-slate-700">
@@ -1067,6 +1108,7 @@ function Admin() {
                         onChange={(event) =>
                           setEditForm((current) => ({ ...current, name: event.target.value }))
                         }
+                        autoFocus
                         required
                         value={editForm.name || ''}
                       />
@@ -1124,15 +1166,12 @@ function Admin() {
                         </label>
                         <label className="grid gap-1.5 text-sm font-semibold text-slate-700">
                           Confirmed appointment time
-                          <input
-                            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-normal outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10"
-                            onChange={(event) =>
-                              setEditForm((current) => ({
-                                ...current,
-                                preferredTime: event.target.value,
-                              }))
+                          <TimeInput
+                            ariaLabel="Confirmed appointment time"
+                            key={editForm.preferredTime || 'empty'}
+                            onChange={(preferredTime) =>
+                              setEditForm((current) => ({ ...current, preferredTime }))
                             }
-                            type="time"
                             value={editForm.preferredTime || ''}
                           />
                         </label>
@@ -1140,7 +1179,7 @@ function Admin() {
                           <p className="font-semibold text-slate-700">Patient availability</p>
                           <p className="mt-1 text-slate-600">
                             {editForm.patientPreferredDate && editForm.patientPreferredTime
-                              ? `${editForm.patientPreferredDate} · ${editForm.patientPreferredTime}`
+                              ? `${editForm.patientPreferredDate} · ${formatTime(editForm.patientPreferredTime)}`
                               : getPatientAvailability(editingEnquiry) || 'Not specified'}
                           </p>
                         </div>
@@ -1215,6 +1254,7 @@ function Admin() {
                     </div>
                   </form>
                 </section>
+                </div>
               )}
 
               <div className="hidden overflow-hidden xl:block">
@@ -1264,7 +1304,7 @@ function Admin() {
                               </p>
                               <p className="mt-1 text-xs text-slate-500">
                                 {item.preferredDate
-                                  ? `${item.preferredDate}${item.preferredTime ? ` · ${item.preferredTime}` : ''}`
+                                  ? `${item.preferredDate}${item.preferredTime ? ` · ${formatTime(item.preferredTime)}` : ''}`
                                   : 'Appointment date and time to be confirmed'}
                               </p>
                               {getPatientAvailability(item) && (
@@ -1403,7 +1443,7 @@ function Admin() {
                               {item.preferredDate ? (
                                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-600">
                                   <TbCalendarClock aria-hidden="true" className="h-3.5 w-3.5 text-teal-700" />
-                                  {item.preferredDate}{item.preferredTime ? ` · ${item.preferredTime}` : ''}
+                                  {item.preferredDate}{item.preferredTime ? ` · ${formatTime(item.preferredTime)}` : ''}
                                 </span>
                               ) : (
                                 <span className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-800">
