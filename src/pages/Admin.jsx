@@ -528,6 +528,7 @@ function Admin() {
   const pageCount = Math.max(1, Math.ceil(total / pageSize))
   const firstItem = total === 0 ? 0 : (page - 1) * pageSize + 1
   const lastItem = Math.min(page * pageSize, total)
+  const getSerialNumber = (index) => (page - 1) * pageSize + index + 1
   const adminName = adminEmail.split('@')[0] || 'Administrator'
   const greetingName = adminName.charAt(0).toUpperCase() + adminName.slice(1)
 
@@ -1261,17 +1262,21 @@ function Admin() {
                 <table className="w-full table-fixed border-collapse text-left">
                   <thead className="border-b border-slate-200 bg-slate-50 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-500">
                     <tr>
-                      <th className="w-[17%] px-5 py-4">Name</th>
-                      <th className="w-[14%] px-4 py-4">Number</th>
-                      <th className="w-[35%] px-4 py-4">Request details</th>
-                      <th className="w-[17%] px-4 py-4">Follow-up status</th>
-                      <th className="w-[17%] px-4 py-4 text-center">Actions</th>
+                      <th className="w-[7%] px-3 py-4">S. No.</th>
+                      <th className="w-[15%] px-4 py-4">Name</th>
+                      <th className="w-[13%] px-3 py-4">Number</th>
+                      <th className="w-[32%] px-3 py-4">Request details</th>
+                      <th className="w-[16%] px-3 py-4">Follow-up status</th>
+                      <th className="w-[17%] px-3 py-4 text-center">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {enquiries.map((item) => (
+                    {enquiries.map((item, index) => (
                       <tr className="transition-colors hover:bg-teal-50/35" key={item.id}>
-                        <td className="px-5 py-3.5">
+                        <td className="px-3 py-3.5 text-xs font-semibold tabular-nums text-slate-400">
+                          {getSerialNumber(index)}
+                        </td>
+                        <td className="px-4 py-3.5">
                           <div className="min-w-0">
                             <p className="max-w-[170px] break-words text-sm font-bold text-slate-900" title={item.name}>
                               {item.name}
@@ -1288,7 +1293,7 @@ function Admin() {
                             </p>
                           </div>
                         </td>
-                        <td className="px-4 py-3.5">
+                        <td className="px-3 py-3.5">
                           <a
                             className="break-all text-sm font-semibold text-teal-800 transition hover:text-teal-950"
                             href={`tel:${item.phone}`}
@@ -1296,7 +1301,7 @@ function Admin() {
                             {item.phone}
                           </a>
                         </td>
-                        <td className="max-w-[280px] px-4 py-3.5">
+                        <td className="max-w-[280px] px-3 py-3.5">
                           {item.type === 'appointment' ? (
                             <>
                               <p className="break-words text-sm font-semibold text-slate-800" title={item.doctor}>
@@ -1334,7 +1339,7 @@ function Admin() {
                             </p>
                           )}
                         </td>
-                        <td className="px-4 py-3.5">
+                        <td className="px-3 py-3.5">
                           <select
                             aria-label={`Status for ${item.name}`}
                             className={`w-full min-w-0 rounded-lg px-2 py-2 text-xs font-bold capitalize outline-none ring-1 ring-inset focus:ring-2 focus:ring-teal-700/30 ${
@@ -1397,7 +1402,7 @@ function Admin() {
                     <span>Status &amp; actions</span>
                   </div>
                 )}
-                {enquiries.map((item) => (
+                {enquiries.map((item, index) => (
                   <article
                     className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)] transition-all hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md sm:p-5"
                     key={item.id}
@@ -1410,7 +1415,15 @@ function Admin() {
                     />
                     <div className="grid gap-4 pl-1 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.25fr)_minmax(220px,0.8fr)] lg:items-center">
                       <div className="min-w-0">
-                        <h3 className="break-words font-bold text-slate-900">{item.name}</h3>
+                        <div className="flex min-w-0 items-start gap-2">
+                          <span
+                            aria-label={`Serial number ${getSerialNumber(index)}`}
+                            className="inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 px-2 text-[10px] font-bold tabular-nums text-slate-500"
+                          >
+                            #{getSerialNumber(index)}
+                          </span>
+                          <h3 className="break-words font-bold text-slate-900">{item.name}</h3>
+                        </div>
                         <span className={`mt-1.5 inline-flex rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide ${
                           item.type === 'appointment'
                             ? 'bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-100'
