@@ -289,12 +289,38 @@ export function createApp({
     const pageSize = 20
     const filter = {}
     const searchTerm = typeof request.query.q === 'string' ? request.query.q.trim() : ''
+    const fromDate = typeof request.query.from === 'string' ? request.query.from : ''
+    const toDate = typeof request.query.to === 'string' ? request.query.to : ''
+    const sortOrder = request.query.sort || 'newest'
+
+    if (request.query.from && (!fromDate || !isValidDate(fromDate))) {
+      return response.status(400).json({ error: 'Choose a valid start date.' })
+    }
+    if (request.query.to && (!toDate || !isValidDate(toDate))) {
+      return response.status(400).json({ error: 'Choose a valid end date.' })
+    }
+    if (fromDate && toDate && fromDate > toDate) {
+      return response.status(400).json({ error: 'Start date must be on or before end date.' })
+    }
+    if (sortOrder !== 'newest' && sortOrder !== 'oldest') {
+      return response.status(400).json({ error: 'Choose a valid date sort order.' })
+    }
 
     if (request.query.status && allowedStatuses.has(request.query.status)) {
       filter.status = request.query.status
     }
     if (request.query.type && allowedTypes.has(request.query.type)) {
       filter.type = request.query.type
+    }
+    if (fromDate || toDate) {
+      const createdAt = {}
+      if (fromDate) createdAt.$gte = new Date(`${fromDate}T00:00:00+05:30`)
+      if (toDate) {
+        createdAt.$lt = new Date(
+          new Date(`${toDate}T00:00:00+05:30`).valueOf() + 24 * 60 * 60 * 1000
+        )
+      }
+      filter.createdAt = createdAt
     }
     if (searchTerm) {
       const escapedSearch = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -310,7 +336,7 @@ export function createApp({
     const [items, total] = await Promise.all([
       enquiries
         .find(filter)
-        .sort({ createdAt: -1 })
+        .sort({ createdAt: sortOrder === 'oldest' ? 1 : -1 })
         .skip((page - 1) * pageSize)
         .limit(pageSize)
         .toArray(),

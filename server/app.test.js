@@ -136,9 +136,12 @@ test('rejects non-Indian mobile numbers and names containing digits', () => {
   assert.match(invalidName.error, /valid name/)
 })
 
-test('admin can search enquiries by patient and request details', async () => {
+test('admin can search, date-filter, and sort enquiries', async () => {
   const matchingId = new ObjectId()
   const otherId = new ObjectId()
+  const outsideDateRangeId = new ObjectId()
+  const startBoundaryId = new ObjectId()
+  const endBoundaryId = new ObjectId()
   const records = [
     {
       _id: matchingId,
@@ -159,10 +162,41 @@ test('admin can search enquiries by patient and request details', async () => {
       message: 'General enquiry',
       createdAt: new Date('2026-12-10T09:00:00.000Z'),
     },
+    {
+      _id: outsideDateRangeId,
+      type: 'general',
+      name: 'Older Patient',
+      phone: '9876543212',
+      status: 'new',
+      message: 'Older enquiry',
+      createdAt: new Date('2026-12-09T10:00:00.000Z'),
+    },
+    {
+      _id: startBoundaryId,
+      type: 'general',
+      name: 'Start Boundary Patient',
+      phone: '9876543213',
+      status: 'new',
+      message: 'Request at start of India-local date',
+      createdAt: new Date('2026-12-09T18:30:00.000Z'),
+    },
+    {
+      _id: endBoundaryId,
+      type: 'general',
+      name: 'End Boundary Patient',
+      phone: '9876543214',
+      status: 'new',
+      message: 'Request at end of India-local date',
+      createdAt: new Date('2026-12-10T18:29:59.999Z'),
+    },
   ]
   const matchesFilter = (record, filter) => {
     if (filter.type && record.type !== filter.type) return false
     if (filter.status && record.status !== filter.status) return false
+    if (filter.createdAt) {
+      if (filter.createdAt.$gte && record.createdAt < filter.createdAt.$gte) return false
+      if (filter.createdAt.$lt && record.createdAt >= filter.createdAt.$lt) return false
+    }
     if (
       filter.$or &&
       !filter.$or.some((condition) => {
@@ -178,12 +212,16 @@ test('admin can search enquiries by patient and request details', async () => {
     find(filter) {
       let skip = 0
       let limit = 20
+      let sortDirection = -1
       return {
-        sort() { return this },
+        sort(sortOptions) { sortDirection = sortOptions.createdAt; return this },
         skip(value) { skip = value; return this },
         limit(value) { limit = value; return this },
         async toArray() {
-          return records.filter((record) => matchesFilter(record, filter)).slice(skip, skip + limit)
+          return records
+            .filter((record) => matchesFilter(record, filter))
+            .sort((left, right) => (left.createdAt - right.createdAt) * sortDirection)
+            .slice(skip, skip + limit)
         },
       }
     },
@@ -217,6 +255,29 @@ test('admin can search enquiries by patient and request details', async () => {
     assert.equal(response.status, 200)
     assert.equal(result.total, 1)
     assert.equal(result.items[0].id, matchingId.toString())
+
+    const dateRangeResponse = await fetch(
+      `${baseUrl}/api/admin/enquiries?from=2026-12-10&to=2026-12-10&sort=oldest`,
+      { headers: { Cookie: cookie } }
+    )
+    const dateRangeResult = await dateRangeResponse.json()
+    assert.equal(dateRangeResponse.status, 200)
+    assert.equal(dateRangeResult.total, 4)
+    assert.deepEqual(
+      dateRangeResult.items.map((item) => item.id),
+      [
+        startBoundaryId.toString(),
+        otherId.toString(),
+        matchingId.toString(),
+        endBoundaryId.toString(),
+      ]
+    )
+
+    const invalidRangeResponse = await fetch(
+      `${baseUrl}/api/admin/enquiries?from=2026-12-11&to=2026-12-10`,
+      { headers: { Cookie: cookie } }
+    )
+    assert.equal(invalidRangeResponse.status, 400)
   } finally {
     server.close()
     await once(server, 'close')

@@ -64,11 +64,22 @@ async function requestJson(url, options = {}) {
   return result
 }
 
-async function fetchEnquiries({ page = 1, type = '', status = '', search = '' } = {}) {
+async function fetchEnquiries({
+  page = 1,
+  type = '',
+  status = '',
+  search = '',
+  from = '',
+  to = '',
+  sort = 'newest',
+} = {}) {
   const query = new URLSearchParams({ page: String(page) })
   if (type) query.set('type', type)
   if (status) query.set('status', status)
   if (search) query.set('q', search)
+  if (from) query.set('from', from)
+  if (to) query.set('to', to)
+  query.set('sort', sort)
   return requestJson(`/api/admin/enquiries?${query}`)
 }
 
@@ -133,6 +144,9 @@ function Admin() {
   const [page, setPage] = useState(1)
   const [typeFilter, setTypeFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
+  const [fromDateFilter, setFromDateFilter] = useState('')
+  const [toDateFilter, setToDateFilter] = useState('')
+  const [sortOrder, setSortOrder] = useState('newest')
   const [searchInput, setSearchInput] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -180,6 +194,9 @@ function Admin() {
         type: typeFilter,
         status: statusFilter,
         search: searchQuery,
+        from: fromDateFilter,
+        to: toDateFilter,
+        sort: sortOrder,
         ...filters,
       })
       setEnquiries(result.items)
@@ -935,6 +952,80 @@ function Admin() {
                       ))}
                     </select>
                   </label>
+                  <label className="grid min-w-[140px] flex-[0_1_160px] gap-1.5 text-xs font-semibold text-slate-600">
+                    From date
+                    <input
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10"
+                      max={toDateFilter || undefined}
+                      onChange={(event) => {
+                        const nextFromDate = event.target.value
+                        setFromDateFilter(nextFromDate)
+                        setPage(1)
+                        loadEnquiries({ from: nextFromDate, page: 1 })
+                      }}
+                      type="date"
+                      value={fromDateFilter}
+                    />
+                  </label>
+                  <label className="grid min-w-[140px] flex-[0_1_160px] gap-1.5 text-xs font-semibold text-slate-600">
+                    To date
+                    <input
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10"
+                      min={fromDateFilter || undefined}
+                      onChange={(event) => {
+                        const nextToDate = event.target.value
+                        setToDateFilter(nextToDate)
+                        setPage(1)
+                        loadEnquiries({ to: nextToDate, page: 1 })
+                      }}
+                      type="date"
+                      value={toDateFilter}
+                    />
+                  </label>
+                  <label className="grid min-w-[150px] flex-[0_1_170px] gap-1.5 text-xs font-semibold text-slate-600">
+                    Sort by date
+                    <select
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10"
+                      onChange={(event) => {
+                        const nextSortOrder = event.target.value
+                        setSortOrder(nextSortOrder)
+                        setPage(1)
+                        loadEnquiries({ sort: nextSortOrder, page: 1 })
+                      }}
+                      value={sortOrder}
+                    >
+                      <option value="newest">Newest first</option>
+                      <option value="oldest">Oldest first</option>
+                    </select>
+                  </label>
+                  {(searchInput || typeFilter || statusFilter || fromDateFilter || toDateFilter || sortOrder !== 'newest') && (
+                    <button
+                      className="shrink-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-teal-200 hover:text-teal-800"
+                      disabled={isLoading}
+                      onClick={() => {
+                        setSearchInput('')
+                        setSearchQuery('')
+                        setTypeFilter('')
+                        setStatusFilter('')
+                        setFromDateFilter('')
+                        setToDateFilter('')
+                        setSortOrder('newest')
+                        setPage(1)
+                        loadEnquiries({
+                          search: '',
+                          type: '',
+                          status: '',
+                          from: '',
+                          to: '',
+                          sort: 'newest',
+                          page: 1,
+                        })
+                      }}
+                      type="button"
+                    >
+                      Clear filters
+                    </button>
+                  )}
                 </form>
               </div>
 
@@ -1141,25 +1232,20 @@ function Admin() {
                     {enquiries.map((item) => (
                       <tr className="transition-colors hover:bg-teal-50/35" key={item.id}>
                         <td className="px-5 py-3.5">
-                          <div className="flex min-w-0 items-center gap-3">
-                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-50 text-sm font-extrabold text-teal-800 ring-1 ring-inset ring-teal-100">
-                              {item.name.slice(0, 1).toUpperCase()}
+                          <div className="min-w-0">
+                            <p className="max-w-[170px] break-words text-sm font-bold text-slate-900" title={item.name}>
+                              {item.name}
+                            </p>
+                            <span className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide ${
+                              item.type === 'appointment'
+                                ? 'bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-100'
+                                : 'bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-100'
+                            }`}>
+                              {item.type === 'appointment' ? 'Appointment' : 'Enquiry'}
                             </span>
-                            <div className="min-w-0">
-                              <p className="max-w-[170px] break-words text-sm font-bold text-slate-900" title={item.name}>
-                                {item.name}
-                              </p>
-                              <span className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide ${
-                                item.type === 'appointment'
-                                  ? 'bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-100'
-                                  : 'bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-100'
-                              }`}>
-                                {item.type === 'appointment' ? 'Appointment' : 'Enquiry'}
-                              </span>
-                              <p className="mt-1 text-[10px] font-medium text-slate-400">
-                                Received {formatDate(item.createdAt)}
-                              </p>
-                            </div>
+                            <p className="mt-1 text-[10px] font-medium text-slate-400">
+                              Received {formatDate(item.createdAt)}
+                            </p>
                           </div>
                         </td>
                         <td className="px-4 py-3.5">
@@ -1284,21 +1370,14 @@ function Admin() {
                     />
                     <div className="grid gap-4 pl-1 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.25fr)_minmax(220px,0.8fr)] lg:items-center">
                       <div className="min-w-0">
-                        <div className="flex items-start gap-3">
-                          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-teal-50 text-sm font-extrabold text-teal-800 ring-1 ring-inset ring-teal-100">
-                            {item.name.slice(0, 1).toUpperCase()}
-                          </span>
-                          <div className="min-w-0">
-                            <h3 className="break-words font-bold text-slate-900">{item.name}</h3>
-                            <span className={`mt-1.5 inline-flex rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide ${
-                              item.type === 'appointment'
-                                ? 'bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-100'
-                                : 'bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-100'
-                            }`}>
-                              {item.type === 'appointment' ? 'Appointment request' : 'General enquiry'}
-                            </span>
-                          </div>
-                        </div>
+                        <h3 className="break-words font-bold text-slate-900">{item.name}</h3>
+                        <span className={`mt-1.5 inline-flex rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide ${
+                          item.type === 'appointment'
+                            ? 'bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-100'
+                            : 'bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-100'
+                        }`}>
+                          {item.type === 'appointment' ? 'Appointment request' : 'General enquiry'}
+                        </span>
                         <a
                           className="mt-3 inline-flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm font-semibold text-teal-800 transition hover:bg-teal-50"
                           href={`tel:${item.phone}`}
