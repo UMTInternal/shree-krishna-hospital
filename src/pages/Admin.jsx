@@ -1126,16 +1126,15 @@ function Admin() {
                 </section>
               )}
 
-              <div className="hidden overflow-hidden 2xl:block">
+              <div className="hidden overflow-hidden xl:block">
                 <table className="w-full table-fixed border-collapse text-left">
                   <thead className="border-b border-slate-200 bg-slate-50 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-500">
                     <tr>
-                      <th className="w-[15%] px-5 py-4">Patient</th>
-                      <th className="w-[13%] px-4 py-4">Mobile</th>
-                      <th className="w-[27%] px-4 py-4">Request details</th>
-                      <th className="w-[16%] px-4 py-4">Received</th>
-                      <th className="w-[14%] px-4 py-4">Status</th>
-                      <th className="w-[15%] px-4 py-4 text-center">Actions</th>
+                      <th className="w-[17%] px-5 py-4">Name</th>
+                      <th className="w-[14%] px-4 py-4">Number</th>
+                      <th className="w-[35%] px-4 py-4">Request details</th>
+                      <th className="w-[17%] px-4 py-4">Follow-up status</th>
+                      <th className="w-[17%] px-4 py-4 text-center">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -1157,12 +1156,15 @@ function Admin() {
                               }`}>
                                 {item.type === 'appointment' ? 'Appointment' : 'Enquiry'}
                               </span>
+                              <p className="mt-1 text-[10px] font-medium text-slate-400">
+                                Received {formatDate(item.createdAt)}
+                              </p>
                             </div>
                           </div>
                         </td>
                         <td className="px-4 py-3.5">
                           <a
-                            className="whitespace-nowrap text-sm font-semibold text-teal-800 transition hover:text-teal-950"
+                            className="break-all text-sm font-semibold text-teal-800 transition hover:text-teal-950"
                             href={`tel:${item.phone}`}
                           >
                             {item.phone}
@@ -1206,13 +1208,10 @@ function Admin() {
                             </p>
                           )}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3.5 text-xs font-medium text-slate-500">
-                          {formatDate(item.createdAt)}
-                        </td>
                         <td className="px-4 py-3.5">
                           <select
                             aria-label={`Status for ${item.name}`}
-                            className={`min-w-32 rounded-lg px-2.5 py-2 text-xs font-bold capitalize outline-none ring-1 ring-inset focus:ring-2 focus:ring-teal-700/30 ${
+                            className={`w-full min-w-0 rounded-lg px-2 py-2 text-xs font-bold capitalize outline-none ring-1 ring-inset focus:ring-2 focus:ring-teal-700/30 ${
                               statusClassNames[item.status] || 'bg-slate-100 text-slate-600 ring-slate-200'
                             }`}
                             onChange={(event) => updateStatus(item.id, event.target.value)}
@@ -1224,9 +1223,9 @@ function Admin() {
                           </select>
                         </td>
                         <td className="px-3 py-3.5">
-                          <div className="flex items-center justify-center gap-2 whitespace-nowrap">
+                          <div className="flex items-center justify-center gap-1 whitespace-nowrap">
                             <button
-                              className="min-w-[58px] rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-bold text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-800"
+                              className="min-w-[52px] rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs font-bold text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-800"
                               onClick={() => startEditing(item)}
                               type="button"
                             >
@@ -1234,7 +1233,7 @@ function Admin() {
                             </button>
                             <button
                               aria-label={`Delete request from ${item.name}`}
-                              className="min-w-[68px] rounded-lg border border-rose-100 bg-white px-2.5 py-2 text-xs font-bold text-rose-700 transition hover:border-rose-200 hover:bg-rose-50 disabled:opacity-50"
+                              className="min-w-[60px] rounded-lg border border-rose-100 bg-white px-2 py-2 text-xs font-bold text-rose-700 transition hover:border-rose-200 hover:bg-rose-50 disabled:opacity-50"
                               disabled={deletingId === item.id}
                               onClick={() => deleteEnquiry(item)}
                               type="button"
@@ -1247,7 +1246,7 @@ function Admin() {
                     ))}
                     {!isLoading && enquiries.length === 0 && (
                       <tr>
-                        <td className="px-5 py-14 text-center" colSpan={6}>
+                        <td className="px-5 py-14 text-center" colSpan={5}>
                           <p className="font-semibold text-slate-800">No requests found</p>
                           <p className="mt-1 text-sm text-slate-500">Try changing the search or selected filters.</p>
                         </td>
@@ -1255,7 +1254,7 @@ function Admin() {
                     )}
                     {isLoading && (
                       <tr>
-                        <td className="px-5 py-10 text-center text-sm font-medium text-slate-500" colSpan={6}>
+                        <td className="px-5 py-10 text-center text-sm font-medium text-slate-500" colSpan={5}>
                           Loading requests...
                         </td>
                       </tr>
@@ -1264,7 +1263,7 @@ function Admin() {
                 </table>
               </div>
 
-              <div className="space-y-3 p-4 sm:p-6 2xl:hidden">
+              <div className="space-y-3 p-4 sm:p-6 xl:hidden">
                 {enquiries.length > 0 && (
                   <div className="hidden grid-cols-[minmax(0,0.8fr)_minmax(0,1.25fr)_minmax(220px,0.8fr)] px-5 pb-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400 lg:grid">
                     <span>Patient</span>
