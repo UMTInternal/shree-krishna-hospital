@@ -50,8 +50,7 @@ const Contact = () => {
     if (requestType === 'appointment') {
       payload.doctor = formData.get('doctor')
       payload.preferredDate = formData.get('preferredDate')
-      payload.preferredTime = formData.get('preferredTime')
-      payload.nextAvailable = formData.get('nextAvailable')
+      payload.patientAvailability = formData.get('patientAvailability')
       payload.message = formData.get('message')
     } else {
       payload.message = formData.get('message')
@@ -264,11 +263,14 @@ const Contact = () => {
 
                   <div className="grid grid-cols-2 gap-4 sm:contents">
                     <label className="grid min-w-0 gap-2 text-sm font-semibold text-slate-700">
-                      Follow-up time (optional)
+                      When are you available?
                       <input
                         className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2.5 font-normal outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
-                        name="preferredTime"
-                        type="time"
+                        maxLength={160}
+                        name="patientAvailability"
+                        placeholder="e.g. weekdays after 4 PM or mornings"
+                        required
+                        type="text"
                       />
                     </label>
                     <label className="grid min-w-0 gap-2 text-sm font-semibold text-slate-700">
@@ -282,19 +284,6 @@ const Contact = () => {
                       />
                     </label>
                   </div>
-                  <label className="grid min-w-0 gap-2 text-sm font-semibold text-slate-700">
-                    Next available appointment?
-                    <select
-                      className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 font-normal outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
-                      name="nextAvailable"
-                      required
-                      defaultValue=""
-                    >
-                      <option value="" disabled>Select an option</option>
-                      <option value="yes">Yes, next available is fine</option>
-                      <option value="no">No, I prefer my selected date</option>
-                    </select>
-                  </label>
                 </>
               ) : (
                 <label className="grid min-w-0 gap-2 text-sm font-semibold text-slate-700 sm:col-span-2 xl:col-span-3">

@@ -93,13 +93,7 @@ function getEditFormValues(enquiry) {
     phone,
     doctor: enquiry.doctor || '',
     preferredDate: enquiry.preferredDate || '',
-    preferredTime: enquiry.preferredTime || '',
-    nextAvailable:
-      enquiry.nextAvailable === undefined || enquiry.nextAvailable === null
-        ? ''
-        : enquiry.nextAvailable
-          ? 'yes'
-          : 'no',
+    patientAvailability: enquiry.patientAvailability || enquiry.preferredTime || '',
     message: enquiry.message || '',
     followUpNote: enquiry.followUpNote || '',
   }
@@ -1032,36 +1026,19 @@ function Admin() {
                           />
                         </label>
                         <label className="grid gap-1.5 text-sm font-semibold text-slate-700">
-                          Follow-up time
+                          Patient availability
                           <input
                             className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-normal outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10"
+                            maxLength={160}
                             onChange={(event) =>
                               setEditForm((current) => ({
                                 ...current,
-                                preferredTime: event.target.value,
-                              }))
-                            }
-                            type="time"
-                            value={editForm.preferredTime || ''}
-                          />
-                        </label>
-                        <label className="grid gap-1.5 text-sm font-semibold text-slate-700">
-                          Next available appointment?
-                          <select
-                            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-normal outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10"
-                            onChange={(event) =>
-                              setEditForm((current) => ({
-                                ...current,
-                                nextAvailable: event.target.value,
+                                patientAvailability: event.target.value,
                               }))
                             }
                             required
-                            value={editForm.nextAvailable || ''}
-                          >
-                            <option value="">Not specified</option>
-                            <option value="yes">Yes</option>
-                            <option value="no">No</option>
-                          </select>
+                            value={editForm.patientAvailability || ''}
+                          />
                         </label>
                         <label className="grid gap-1.5 text-sm font-semibold text-slate-700 sm:col-span-2">
                           Patient note (optional)
@@ -1185,9 +1162,14 @@ function Admin() {
                                 {item.doctor}
                               </p>
                               <p className="mt-1 text-xs text-slate-500">
-                                {item.preferredDate}{item.preferredTime ? ` · ${item.preferredTime}` : ''}
+                                {item.preferredDate}
                               </p>
-                              {typeof item.nextAvailable === 'boolean' && (
+                              {(item.patientAvailability || item.preferredTime) && (
+                                <p className="mt-1 text-xs text-slate-600">
+                                  Available: {item.patientAvailability || item.preferredTime}
+                                </p>
+                              )}
+                              {!item.patientAvailability && typeof item.nextAvailable === 'boolean' && (
                                 <p className="mt-1 text-xs text-slate-600">
                                   Next available: {item.nextAvailable ? 'Yes' : 'No'}
                                 </p>
@@ -1327,13 +1309,13 @@ function Admin() {
                                 <TbCalendarClock aria-hidden="true" className="h-3.5 w-3.5 text-teal-700" />
                                 {item.preferredDate}
                               </span>
-                              {item.preferredTime && (
+                              {(item.patientAvailability || item.preferredTime) && (
                                 <span className="rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-600">
-                                  {item.preferredTime}
+                                  Available: {item.patientAvailability || item.preferredTime}
                                 </span>
                               )}
                             </div>
-                            {typeof item.nextAvailable === 'boolean' && (
+                            {!item.patientAvailability && typeof item.nextAvailable === 'boolean' && (
                               <p className="mt-2 text-xs font-medium text-slate-600">
                                 Next available: {item.nextAvailable ? 'Yes' : 'No'}
                               </p>

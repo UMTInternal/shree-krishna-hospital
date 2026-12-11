@@ -84,8 +84,7 @@ export function validateEnquiry(body) {
   if (type === 'appointment') {
     const doctor = getText(body.doctor, 160)
     const preferredDate = body.preferredDate
-    const preferredTime = body.preferredTime || ''
-    const nextAvailable = body.nextAvailable
+    const patientAvailability = getText(body.patientAvailability, 160)
 
     if (!doctorOptions.has(doctor)) {
       return { error: 'Choose a doctor from the list.' }
@@ -93,21 +92,13 @@ export function validateEnquiry(body) {
     if (!isValidDate(preferredDate) || preferredDate < getIndiaToday()) {
       return { error: 'Choose a valid appointment date that is today or later.' }
     }
-    if (
-      preferredTime &&
-      (typeof preferredTime !== 'string' ||
-        !/^([01]\d|2[0-3]):[0-5]\d$/.test(preferredTime))
-    ) {
-      return { error: 'Choose a valid preferred appointment time.' }
-    }
-    if (nextAvailable !== 'yes' && nextAvailable !== 'no') {
-      return { error: 'Choose whether the next available appointment is acceptable.' }
+    if (!patientAvailability) {
+      return { error: 'Tell us when you are available for an appointment (up to 160 characters).' }
     }
 
     enquiry.doctor = doctor
     enquiry.preferredDate = preferredDate
-    enquiry.preferredTime = preferredTime || null
-    enquiry.nextAvailable = nextAvailable === 'yes'
+    enquiry.patientAvailability = patientAvailability
     const message = getText(body.message, 1000)
     if (body.message && !message) {
       return { error: 'Keep your note under 1000 characters.' }
@@ -329,8 +320,7 @@ export function createApp({
         phone,
         doctor,
         preferredDate,
-        preferredTime,
-        nextAvailable,
+        patientAvailability,
         message,
       } = validation.enquiry
       const rawFollowUpNote = request.body.followUpNote
@@ -350,8 +340,9 @@ export function createApp({
         Object.assign(updatedFields, {
           doctor,
           preferredDate,
-          preferredTime,
-          nextAvailable: nextAvailable ?? null,
+          patientAvailability,
+          preferredTime: null,
+          nextAvailable: null,
           message: message || null,
         })
       } else {

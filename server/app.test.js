@@ -15,30 +15,41 @@ test('accepts an appointment request for a listed doctor', () => {
     phone: '+91 98765 43210',
     doctor: 'Dr. Deepak Barodiya - Child Specialist',
     preferredDate: futureDate,
-    preferredTime: '10:30',
-    nextAvailable: 'yes',
+    patientAvailability: 'Weekdays after 4 PM',
     message: 'Please call before confirming.',
   })
 
   assert.equal(result.error, undefined)
   assert.equal(result.enquiry.status, 'new')
   assert.equal(result.enquiry.doctor, 'Dr. Deepak Barodiya - Child Specialist')
-  assert.equal(result.enquiry.nextAvailable, true)
+  assert.equal(result.enquiry.patientAvailability, 'Weekdays after 4 PM')
   assert.equal(result.enquiry.phone, '+919876543210')
   assert.equal(result.enquiry.message, 'Please call before confirming.')
 })
 
-test('rejects invalid next-available appointment choices', () => {
+test('requires a patient availability preference for appointments', () => {
   const result = validateEnquiry({
     type: 'appointment',
     name: 'Test Patient',
     phone: '9876543210',
     doctor: 'Dr. Deepak Barodiya - Child Specialist',
     preferredDate: futureDate,
-    nextAvailable: 'maybe',
   })
 
-  assert.match(result.error, /next available appointment/)
+  assert.match(result.error, /when you are available/)
+})
+
+test('rejects patient availability preferences longer than 160 characters', () => {
+  const result = validateEnquiry({
+    type: 'appointment',
+    name: 'Test Patient',
+    phone: '9876543210',
+    doctor: 'Dr. Deepak Barodiya - Child Specialist',
+    preferredDate: futureDate,
+    patientAvailability: 'a'.repeat(161),
+  })
+
+  assert.match(result.error, /when you are available/)
 })
 
 test('allows an appointment request without a note', () => {
@@ -48,7 +59,7 @@ test('allows an appointment request without a note', () => {
     phone: '9876543210',
     doctor: 'Dr. Deepak Barodiya - Child Specialist',
     preferredDate: futureDate,
-    nextAvailable: 'no',
+    patientAvailability: 'Any time',
   })
 
   assert.equal(result.error, undefined)
@@ -62,7 +73,7 @@ test('accepts an appointment request for Dr. Tarla Shilpi', () => {
     phone: '+91 98765 43210',
     doctor: 'Dr. Tarla Shilpi - Obstetrician & Gynecologist',
     preferredDate: futureDate,
-    nextAvailable: 'no',
+    patientAvailability: 'Mornings',
   })
 
   assert.equal(result.error, undefined)
@@ -76,7 +87,7 @@ test('rejects appointment requests for doctors outside the roster', () => {
     phone: '9876543210',
     doctor: 'Dr. Unknown Doctor',
     preferredDate: futureDate,
-    nextAvailable: 'no',
+    patientAvailability: 'Mornings',
   })
 
   assert.match(result.error, /Choose a doctor/)
@@ -285,15 +296,14 @@ test('admin can edit and permanently delete an enquiry', async () => {
         phone: '+91 98765 43210',
         doctor: 'Dr. Deepak Barodiya - Child Specialist',
         preferredDate: laterDate,
-        preferredTime: '11:00',
-        nextAvailable: 'no',
+        patientAvailability: 'Weekdays after 5 PM',
         followUpNote: 'Spoke with patient; plans to visit on Friday.',
       }),
     })
     assert.equal(editResponse.status, 200)
     assert.equal(state.enquiry.name, 'Updated Name')
     assert.equal(state.enquiry.preferredDate, laterDate)
-    assert.equal(state.enquiry.nextAvailable, false)
+    assert.equal(state.enquiry.patientAvailability, 'Weekdays after 5 PM')
     assert.equal(state.enquiry.followUpNote, 'Spoke with patient; plans to visit on Friday.')
     assert.equal(state.enquiry.status, 'contacted')
     assert.equal(state.enquiry.createdAt, originalCreatedAt)
