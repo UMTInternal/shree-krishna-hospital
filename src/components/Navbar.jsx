@@ -204,7 +204,7 @@ const Navbar = () => {
         <div className="relative z-10 hidden xl:flex">
 
           <NavLink
-            to="/contact"
+            to="/contact#appointment"
             className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-teal-700 to-cyan-600 px-6 py-3.5 text-sm font-bold text-white shadow-[0_7px_20px_rgba(13,148,136,0.22)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(13,148,136,0.32)] active:scale-95"
           >
 
@@ -216,7 +216,7 @@ const Navbar = () => {
             </span>
 
             <span className="relative">
-              Book Appointment
+              Request Appointment
             </span>
 
             <TbArrowRight
@@ -396,7 +396,7 @@ const Navbar = () => {
 
           {/* Mobile Appointment */}
           <NavLink
-            to="/contact"
+            to="/contact#appointment"
             onClick={closeMenu}
             className="group relative mt-4 inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-teal-700 to-cyan-600 px-5 py-3.5 text-sm font-bold text-white shadow-[0_7px_20px_rgba(13,148,136,0.20)] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl active:scale-95"
           >
@@ -408,7 +408,7 @@ const Navbar = () => {
             </span>
 
             <span className="relative">
-              Book Appointment
+              Request Appointment
             </span>
 
             <TbArrowRight

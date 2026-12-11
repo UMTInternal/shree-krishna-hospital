@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import { TbArrowRight, TbClockHour4, TbMail, TbMapPin, TbPhoneCall } from 'react-icons/tb'
 import hospital from '../assets/hospital.png'
+import { appointmentPhones, emergencyContact, hospitalHelplines } from '../data/hospitalPhones.js'
 
 const quickLinks = [
   { label: 'Home', to: '/' },
@@ -76,7 +77,7 @@ const Footer = () => {
 
             {/* Emergency */}
             <a
-              href="tel:+918269479995"
+              href={emergencyContact.callHref}
               className="group mt-6 inline-flex items-center gap-3 rounded-xl border border-amber-300/20 bg-amber-300/10 px-4 py-3 text-sm font-bold text-amber-200 shadow-[0_5px_18px_rgba(0,0,0,0.12)] transition-all duration-300 hover:-translate-y-1 hover:border-amber-300/40 hover:bg-amber-300/20 hover:shadow-[0_8px_24px_rgba(251,191,36,0.12)]"
             >
               <span className="grid h-8 w-8 place-items-center rounded-lg bg-amber-300/10 text-lg transition-transform duration-300 group-hover:scale-110">
@@ -88,9 +89,38 @@ const Footer = () => {
                   Emergency
                 </small>
 
-                +91 82694 79995
+                {emergencyContact.label}
               </span>
             </a>
+
+            <div className="mt-4 space-y-3 text-xs text-teal-100/75">
+              <div>
+                <span className="mr-2 font-semibold uppercase tracking-wider text-cyan-100/70">
+                  Helpline
+                </span>
+                {hospitalHelplines.map((phone, index) => (
+                  <span key={phone.href}>
+                    {index > 0 && ' / '}
+                    <a className="font-semibold hover:text-white" href={phone.href}>
+                      {phone.label}
+                    </a>
+                  </span>
+                ))}
+              </div>
+              <div>
+                <span className="mr-2 font-semibold uppercase tracking-wider text-cyan-100/70">
+                  Appointments
+                </span>
+                {appointmentPhones.map((phone, index) => (
+                  <span key={phone.href}>
+                    {index > 0 && ' / '}
+                    <a className="font-semibold hover:text-white" href={phone.href}>
+                      {phone.label}
+                    </a>
+                  </span>
+                ))}
+              </div>
+            </div>
 
           </div>
 
@@ -168,7 +198,7 @@ const Footer = () => {
 
               {/* Phone */}
               <a
-                href="tel:+918269479995"
+                href={emergencyContact.callHref}
                 className="group flex items-center gap-3 transition-all duration-300 hover:translate-x-1 hover:text-white"
               >
                 <FooterIcon>
@@ -176,7 +206,7 @@ const Footer = () => {
                 </FooterIcon>
 
                 <span className="font-semibold text-white/90">
-                  +91 82694 79995
+                  {emergencyContact.label}
                 </span>
               </a>
 
@@ -203,7 +233,7 @@ const Footer = () => {
             </a>
 
             <a
-              href="tel:+918269479995"
+              href={emergencyContact.callHref}
               className="inline-flex items-center gap-1.5 transition-colors duration-300 hover:text-amber-200"
             >
               <TbPhoneCall className="h-4 w-4" aria-hidden="true" />

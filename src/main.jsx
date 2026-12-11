@@ -9,8 +9,13 @@ import DepartmentDetail from './pages/DepartmentDetail.jsx'
 import Departments from './pages/Departments.jsx'
 import Doctors from './pages/Doctors.jsx'
 import Home from './pages/Home.jsx'
+import AdminRoute from './components/AdminRoute.jsx'
 
 const router = createBrowserRouter([
+  {
+    path: '/admin',
+    element: <AdminRoute />,
+  },
   {
     path: '/',
     element: <MainLayout />,

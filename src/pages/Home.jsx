@@ -4,70 +4,39 @@ import {
   TbAmbulance,
   TbArrowLeft,
   TbArrowRight,
-  TbBed,
   TbBone,
   TbBrain,
+  TbCalendarEvent,
   TbCheck,
   TbHeartbeat,
-  TbHeartHandshake,
-  TbMicroscope,
+  TbMapPin,
   TbPhoneCall,
-  TbPill,
-  TbStarFilled,
   TbStethoscope,
 } from 'react-icons/tb'
 import { photos } from '../data/photos.js'
 import { doctors as allDoctors, initials } from '../data/doctors.js'
-
-const heroSlides = [
-  {
-    eyebrow: 'Care that puts you first',
-    title: 'A healthier tomorrow starts with the right care today.',
-    text: 'Expert doctors, thoughtful support, and modern facilities come together under one trusted roof.',
-    image: photos.buildingFront,
-  },
-  {
-    eyebrow: 'Trusted specialists',
-    title: 'Good health deserves a team that truly listens.',
-    text: 'From preventive care to complex treatment, our specialists stay with you at every step.',
-    image: photos.reception,
-  },
-  {
-    eyebrow: 'Here when you need us',
-    title: 'Round-the-clock support for your family.',
-    text: 'With 24/7 emergency care and a compassionate team, help is always closer than you think.',
-    image: photos.generalWard2,
-  },
-]
+import { emergencyContact } from '../data/hospitalPhones.js'
 
 const highlights = [
   {
-    value: 24,
-    decimals: 0,
-    suffix: '/7',
+    value: '24/7',
     label: 'Emergency support',
     icon: TbAmbulance,
   },
   {
-    value: 25,
-    decimals: 0,
-    suffix: '+',
-    label: 'Expert specialists',
+    value: allDoctors.length,
+    label: 'Doctors listed',
     icon: TbStethoscope,
   },
   {
-    value: 15,
-    decimals: 0,
-    suffix: 'k+',
-    label: 'Families cared for',
-    icon: TbHeartHandshake,
+    value: 'Karond',
+    label: 'Bhopal location',
+    icon: TbMapPin,
   },
   {
-    value: 4.9,
-    decimals: 1,
-    suffix: '/5',
-    label: 'Patient experience',
-    icon: TbStarFilled,
+    value: 'Online',
+    label: 'Appointment requests',
+    icon: TbCalendarEvent,
   },
 ]
 
@@ -77,359 +46,240 @@ const departments = [
     slug: 'cardiology',
     detail: 'Heart care, diagnostics and preventive cardiac support.',
     icon: TbHeartbeat,
-    color: 'from-sky-100 to-cyan-50',
   },
   {
     name: 'Orthopaedics',
     slug: 'orthopaedics',
     detail: 'Bones, joints, mobility and advanced rehabilitation.',
     icon: TbBone,
-    color: 'from-sky-200/80 to-blue-100',
   },
   {
     name: 'Neurology',
     slug: 'neurosurgery',
     detail: 'Specialist care for brain, nerves and neurological health.',
     icon: TbBrain,
-    color: 'from-cyan-100 to-sky-50',
   },
   {
     name: 'General Medicine',
     slug: 'general-medicine',
     detail: 'Complete support for everyday and long-term health.',
     icon: TbStethoscope,
-    color: 'from-blue-100 to-sky-100',
   },
 ]
 
-// Featured on the home page: the paediatric specialists from the visiting roster.
-const doctors = [6, 8, 14].map((id) => allDoctors.find((doctor) => doctor.id === id))
+// Feature the first three paediatric doctors from the hospital flyer.
+const doctors = allDoctors.filter((doctor) => [2, 3, 4].includes(doctor.id))
 
 const facilities = [
   {
-    title: 'Advanced diagnostics',
-    detail:
-      'Reliable reports and modern testing support faster and clearer healthcare decisions.',
-    icon: TbMicroscope,
+    title: 'Reception and registration',
+    detail: 'Hospital reception area.',
+    image: photos.reception,
   },
   {
-    title: 'Pharmacy support',
-    detail:
-      'Convenient access to essential medicines during your care journey.',
-    icon: TbPill,
+    title: 'General ward',
+    detail: 'A view of the hospital general ward.',
+    image: photos.generalWard,
   },
   {
-    title: 'Comfortable recovery',
-    detail:
-      'Calm, hygienic spaces designed around patient comfort and recovery.',
-    icon: TbBed,
+    title: 'Private room',
+    detail: 'A view of a private room at the hospital.',
+    image: photos.privateRoomAc,
   },
 ]
 
-const testimonials = [
+const heroSlides = [
   {
-    quote:
-      'The doctors explained everything clearly and made our family feel supported at every step.',
-    name: 'Priya Malhotra',
-    detail: 'Patient family member',
+    image: photos.buildingFront,
+    eyebrow: 'Care that puts you first',
+    title: 'A healthier tomorrow starts with the right care today.',
+    text: 'Expert doctors, thoughtful support, and modern facilities come together under one trusted roof.',
   },
   {
-    quote:
-      'From the reception desk to the nursing team, the care felt organised, kind, and genuinely human.',
-    name: 'Amit Verma',
-    detail: 'Outpatient visitor',
+    image: photos.reception,
+    eyebrow: 'Trusted specialists',
+    title: 'Good health deserves a team that truly listens.',
+    text: 'From preventive care to complex treatment, our specialists stay with you at every step.',
+  },
+  {
+    image: photos.generalWard2,
+    eyebrow: 'Here when you need us',
+    title: 'Round-the-clock support for your family.',
+    text: 'With 24/7 emergency care and a compassionate team, help is always closer than you think.',
   },
 ]
 
-const ArrowIcon = ({ direction = 'right' }) =>
-  direction === 'left' ? (
-    <TbArrowLeft className="h-5 w-5" aria-hidden="true" />
-  ) : (
-    <TbArrowRight className="h-5 w-5" aria-hidden="true" />
-  )
-
-const LiveStat = ({ value, decimals, suffix }) => {
-  const [count, setCount] = useState(0)
-
-  useEffect(() => {
-    const duration = 1400
-    const startedAt = performance.now()
-    let frameId
-
-    const updateCount = (currentTime) => {
-      const progress = Math.min(
-        (currentTime - startedAt) / duration,
-        1
-      )
-
-      const easedProgress = 1 - (1 - progress) ** 3
-
-      setCount(
-        Number((value * easedProgress).toFixed(decimals))
-      )
-
-      if (progress < 1) {
-        frameId = window.requestAnimationFrame(updateCount)
-      }
-    }
-
-    frameId = window.requestAnimationFrame(updateCount)
-
-    return () => window.cancelAnimationFrame(frameId)
-  }, [decimals, value])
-
-  return (
-    <>
-      {count.toFixed(decimals)}
-      {suffix}
-    </>
-  )
-}
+const ArrowIcon = () => <TbArrowRight className="h-5 w-5" aria-hidden="true" />
 
 const Home = () => {
   const [activeSlide, setActiveSlide] = useState(0)
 
   useEffect(() => {
     const timer = window.setInterval(() => {
-      setActiveSlide(
-        (current) => (current + 1) % heroSlides.length
-      )
+      setActiveSlide((current) => (current + 1) % heroSlides.length)
     }, 6000)
 
     return () => window.clearInterval(timer)
   }, [])
 
-  const slide = heroSlides[activeSlide]
-
   const showPreviousSlide = () => {
-    setActiveSlide(
-      (current) =>
-        (current - 1 + heroSlides.length) %
-        heroSlides.length
-    )
+    setActiveSlide((current) => (current - 1 + heroSlides.length) % heroSlides.length)
   }
 
   const showNextSlide = () => {
-    setActiveSlide(
-      (current) => (current + 1) % heroSlides.length
-    )
+    setActiveSlide((current) => (current + 1) % heroSlides.length)
   }
 
   return (
     <div className="overflow-hidden bg-[#f0f9ff]">
 
       {/* =====================================================
-          HERO SLIDER
+          HERO
       ====================================================== */}
-      <section className="relative min-h-[600px] overflow-hidden bg-slate-950 text-white sm:min-h-[650px] lg:min-h-[700px]">
-
-        {/* Background Slides */}
-        {heroSlides.map((item, index) => (
-          <div
-            key={item.title}
-            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-              index === activeSlide
-                ? 'opacity-100'
-                : 'pointer-events-none opacity-0'
+      <section className="relative min-h-[820px] overflow-hidden bg-slate-950 text-white sm:min-h-[650px] lg:min-h-[700px]">
+        {heroSlides.map((slide, index) => (
+          <img
+            key={slide.image}
+            src={slide.image}
+            alt=""
+            aria-hidden="true"
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
+              index === activeSlide ? 'opacity-100' : 'opacity-0'
             }`}
-          >
-            <img
-              src={item.image}
-              alt="Hospital care"
-              className={`h-full w-full object-cover transition-transform duration-[7000ms] ease-out ${
-                index === activeSlide
-                  ? 'scale-105'
-                  : 'scale-100'
-              }`}
-            />
-
-            {/* Left side dark overlay */}
-            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/55 to-slate-950/10" />
-
-            {/* Bottom overlay */}
-            <div className="absolute inset-x-0 bottom-0 h-52 bg-gradient-to-t from-slate-950/60 to-transparent" />
-          </div>
+          />
         ))}
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/65 to-slate-950/25" />
+        <div className="absolute inset-x-0 bottom-0 h-52 bg-gradient-to-t from-slate-950/60 to-transparent" />
 
-        {/* Decorative Glow */}
-        <div className="pointer-events-none absolute -right-32 top-10 h-96 w-96 rounded-full bg-cyan-400/15 blur-3xl" />
-
-        <div className="pointer-events-none absolute -left-32 bottom-0 h-80 w-80 rounded-full bg-sky-400/10 blur-3xl" />
-
-        {/* Hero Content */}
-        <div className="relative mx-auto flex min-h-[600px] max-w-7xl items-center px-5 pb-28 pt-16 sm:min-h-[650px] sm:pt-20 sm:px-8 lg:min-h-[700px] lg:px-10">
-
-          <div
-            key={slide.title}
-            className="max-w-3xl animate-[fadeIn_0.8s_ease-out]"
-          >
-
-            {/* Eyebrow */}
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-cyan-100 shadow-lg backdrop-blur-md">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-300 shadow-[0_0_12px_rgba(103,232,249,0.9)]" />
-              {slide.eyebrow}
+        <div className="relative mx-auto flex min-h-[820px] max-w-7xl flex-col items-stretch justify-center px-5 pb-32 pt-16 sm:min-h-[650px] sm:flex-row sm:items-center sm:px-8 sm:pb-28 sm:pt-20 lg:min-h-[700px] lg:px-10">
+          <div className="max-w-3xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-teal-100 bg-teal-50 px-3.5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-teal-800">
+              <span className="h-2 w-2 rounded-full bg-teal-600" />
+              {heroSlides[activeSlide].eyebrow}
             </span>
 
-            {/* Heading */}
-            <h1 className="mt-6 max-w-3xl text-4xl font-black leading-[1.05] tracking-tight text-white drop-shadow-2xl sm:text-5xl md:text-6xl lg:text-7xl">
-              {slide.title}
+            <h1
+              key={heroSlides[activeSlide].title}
+              className="mt-6 max-w-3xl animate-[hero-copy_0.6s_ease-out_both] text-4xl font-black leading-[1.05] tracking-tight text-white drop-shadow-2xl sm:text-5xl md:text-6xl lg:text-7xl"
+            >
+              {heroSlides[activeSlide].title}
             </h1>
 
-            {/* Description */}
             <p className="mt-6 max-w-2xl text-base leading-8 text-slate-100 drop-shadow-lg sm:text-lg">
-              {slide.text}
+              {heroSlides[activeSlide].text}
             </p>
 
-            {/* Buttons */}
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-
+            <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                to="/contact"
-                className="group inline-flex items-center gap-3 rounded-full bg-cyan-400 px-7 py-4 text-sm font-bold text-slate-950 shadow-[0_10px_35px_rgba(34,211,238,0.35)] transition-all duration-300 hover:-translate-y-1 hover:bg-cyan-300 hover:shadow-[0_15px_45px_rgba(34,211,238,0.5)]"
+                to="/contact#appointment"
+                className="group inline-flex items-center gap-3 rounded-full bg-[#0b9299] px-7 py-4 text-sm font-bold text-white shadow-[0_10px_35px_rgba(11,146,153,0.32)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#087b83]"
               >
-                Book an appointment
-
-                <span className="transition-transform duration-300 group-hover:translate-x-1">
-                  <ArrowIcon />
-                </span>
+                Request an appointment
+                <ArrowIcon />
               </Link>
 
               <a
-                href="tel:+918269479995"
+                href={emergencyContact.callHref}
                 className="group inline-flex items-center gap-3 rounded-full border border-white/30 bg-black/20 px-7 py-4 text-sm font-semibold text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-white/60 hover:bg-white/15"
               >
-                <TbPhoneCall className="h-5 w-5 text-cyan-300 transition-transform duration-300 group-hover:scale-110" aria-hidden="true" />
-
+                <TbPhoneCall className="h-5 w-5 text-teal-200 transition-transform duration-300 group-hover:scale-110" aria-hidden="true" />
                 Call emergency
               </a>
-
             </div>
 
-            {/* Trust Points */}
             <div className="mt-9 flex flex-wrap gap-x-7 gap-y-3 text-sm text-white/90">
-
-              <span className="flex items-center gap-2">
-                <span className="grid h-5 w-5 place-items-center rounded-full bg-cyan-400/20 text-xs font-bold text-cyan-300">
+              <span className="inline-flex items-center gap-2">
+                <span className="grid h-5 w-5 place-items-center rounded-full bg-teal-400/20 text-xs font-bold text-teal-200">
                   <TbCheck aria-hidden="true" />
                 </span>
-                Experienced specialists
+                Emergency support 24/7
               </span>
-
-              <span className="flex items-center gap-2">
-                <span className="grid h-5 w-5 place-items-center rounded-full bg-cyan-400/20 text-xs font-bold text-cyan-300">
+              <span className="inline-flex items-center gap-2">
+                <span className="grid h-5 w-5 place-items-center rounded-full bg-teal-400/20 text-xs font-bold text-teal-200">
                   <TbCheck aria-hidden="true" />
                 </span>
-                Modern facilities
+                Doctor and OPD information
               </span>
-
-              <span className="flex items-center gap-2">
-                <span className="grid h-5 w-5 place-items-center rounded-full bg-cyan-400/20 text-xs font-bold text-cyan-300">
-                  <TbCheck aria-hidden="true" />
-                </span>
-                Patient-first care
-              </span>
-
             </div>
-
           </div>
 
-          {/* Slider Controls */}
-          <div className="absolute bottom-8 left-5 right-5 flex items-center justify-between sm:left-8 sm:right-8 lg:left-10 lg:right-10">
+          <a
+            href={emergencyContact.callHref}
+            className="mt-8 inline-flex w-full max-w-[340px] items-center gap-3 rounded-2xl border border-white/70 bg-white/95 p-3 text-slate-900 shadow-lg sm:absolute sm:bottom-8 sm:right-8 sm:mt-0 sm:w-auto sm:p-4 lg:right-10"
+          >
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-800">
+              <TbPhoneCall className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span>
+              <strong className="block text-sm">Emergency line · 24/7</strong>
+              <span className="mt-0.5 block text-sm font-semibold text-teal-800">{emergencyContact.label}</span>
+            </span>
+          </a>
 
-            {/* Counter */}
-            <div className="rounded-full border border-white/20 bg-black/20 px-4 py-2 text-xs font-bold text-white/90 backdrop-blur-md">
-              <span className="text-cyan-300">
-                0{activeSlide + 1}
-              </span>
-
-              <span className="mx-2 text-white/40">
-                /
-              </span>
-
-              <span>
-                0{heroSlides.length}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-3">
-
-              {/* Previous */}
+          <div className="absolute bottom-8 left-5 flex items-center gap-2 sm:left-8 lg:left-10">
+            <span className="mr-1 rounded-full border border-white/20 bg-black/20 px-3 py-2 text-xs font-bold text-white/90 backdrop-blur-md">
+              <span className="text-teal-200">{String(activeSlide + 1).padStart(2, '0')}</span>
+              <span className="mx-1.5 text-white/40">/</span>
+              {String(heroSlides.length).padStart(2, '0')}
+            </span>
+            <button
+              type="button"
+              aria-label="Previous slide"
+              onClick={showPreviousSlide}
+              className="grid h-10 w-10 place-items-center rounded-full border border-white/25 bg-black/20 text-white backdrop-blur-md transition hover:border-teal-200 hover:bg-teal-500 hover:text-slate-950"
+            >
+              <TbArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+            {heroSlides.map((slide, index) => (
               <button
+                key={slide.image}
                 type="button"
-                aria-label="Previous slide"
-                onClick={showPreviousSlide}
-                className="grid h-11 w-11 place-items-center rounded-full border border-white/25 bg-black/20 text-xl text-white backdrop-blur-md transition-all duration-300 hover:-translate-x-1 hover:border-cyan-300 hover:bg-cyan-400 hover:text-slate-950"
-              >
-                <ArrowIcon direction="left" />
-              </button>
-
-              {/* Dots */}
-              <div className="flex items-center gap-2 rounded-full border border-white/15 bg-black/20 px-3 py-2 backdrop-blur-md">
-
-                {heroSlides.map((item, index) => (
-                  <button
-                    key={item.title}
-                    type="button"
-                    aria-label={`Show slide ${index + 1}`}
-                    onClick={() => setActiveSlide(index)}
-                    className={`h-2 rounded-full transition-all duration-500 ${
-                      index === activeSlide
-                        ? 'w-9 bg-cyan-300 shadow-[0_0_10px_rgba(103,232,249,0.7)]'
-                        : 'w-2 bg-white/50 hover:bg-white'
-                    }`}
-                  />
-                ))}
-
-              </div>
-
-              {/* Next */}
-              <button
-                type="button"
-                aria-label="Next slide"
-                onClick={showNextSlide}
-                className="grid h-11 w-11 place-items-center rounded-full border border-white/25 bg-black/20 text-xl text-white backdrop-blur-md transition-all duration-300 hover:translate-x-1 hover:border-cyan-300 hover:bg-cyan-400 hover:text-slate-950"
-              >
-                <ArrowIcon />
-              </button>
-
-            </div>
-
+                aria-label={`Show slide ${index + 1}`}
+                aria-current={index === activeSlide ? 'true' : undefined}
+                onClick={() => setActiveSlide(index)}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  index === activeSlide ? 'w-7 bg-teal-200' : 'w-2 bg-white/50 hover:bg-white'
+                }`}
+              />
+            ))}
+            <button
+              type="button"
+              aria-label="Next slide"
+              onClick={showNextSlide}
+              className="grid h-10 w-10 place-items-center rounded-full border border-white/25 bg-black/20 text-white backdrop-blur-md transition hover:border-teal-200 hover:bg-teal-500 hover:text-slate-950"
+            >
+              <TbArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
-
         </div>
       </section>
 
       {/* =====================================================
-          STATS
+          QUICK INFORMATION
       ====================================================== */}
-      <section className="relative z-10 mx-auto -mt-10 max-w-7xl px-5 sm:px-8 lg:px-10">
-
-        <div className="grid overflow-hidden rounded-3xl border border-sky-200 bg-white shadow-[0_20px_60px_rgba(2,132,199,0.16)] grid-cols-2 lg:grid-cols-4">
+      <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:px-10">
+        <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white sm:grid-cols-2 lg:grid-cols-4">
 
           {highlights.map((item, index) => (
             <div
               key={item.label}
-              className={`group flex flex-col items-start gap-3 border-sky-100 px-4 py-5 transition-all duration-300 hover:bg-sky-50 sm:flex-row sm:items-center sm:gap-4 sm:px-5 sm:py-7 lg:px-6 ${
+              className={`flex items-center gap-3 border-slate-200 px-4 py-5 sm:px-5 sm:py-6 lg:px-6 ${
                 index % 2 === 0 ? 'border-r' : ''
               } ${index < 2 ? 'border-b lg:border-b-0' : ''} ${
                 index === 1 ? 'lg:border-r' : ''
               }`}
             >
 
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-500 text-2xl font-bold sm:h-14 sm:w-14 text-white shadow-lg shadow-sky-500/25 transition-all duration-300 group-hover:-translate-y-1 group-hover:rotate-6">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-teal-50 text-xl text-teal-800 sm:h-12 sm:w-12">
                 <item.icon aria-hidden="true" />
               </span>
 
               <span>
-                <strong className="block text-2xl font-black text-slate-900">
-                  <LiveStat
-                    value={item.value}
-                    decimals={item.decimals}
-                    suffix={item.suffix}
-                  />
+                <strong className="block text-lg font-bold text-slate-900">
+                  {item.value}
                 </strong>
 
-                <small className="text-sm font-medium text-slate-600">
+                <small className="text-xs font-medium text-slate-600 sm:text-sm">
                   {item.label}
                 </small>
               </span>
@@ -448,25 +298,20 @@ const Home = () => {
         <div className="grid items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]">
 
           <div className="relative">
-
-            <div className="absolute -left-5 -top-5 h-32 w-32 rounded-3xl bg-sky-200/70" />
-
-            <div className="absolute -bottom-5 -right-5 h-28 w-28 rounded-full bg-cyan-200/50 blur-2xl" />
-
             <img
               src={photos.generalWard}
-              alt="General ward at Shree Krishna Children Hospital"
-              className="relative h-72 w-full rounded-[2rem] sm:h-[420px] object-cover shadow-2xl shadow-sky-900/15 transition-all duration-700 hover:scale-[1.02]"
+              alt="General ward at Shree Krishna Hospital"
+              className="h-72 w-full rounded-2xl border border-slate-200 object-cover shadow-md sm:h-[420px]"
             />
 
-            <div className="absolute -bottom-6 -right-4 rounded-2xl border border-sky-100 bg-white/95 px-6 py-4 shadow-xl backdrop-blur-xl sm:right-6">
+            <div className="absolute -bottom-5 right-4 rounded-xl border border-slate-200 bg-white px-5 py-3 shadow-md sm:right-6">
 
-              <strong className="block text-3xl font-black text-sky-600">
-                15+
+              <strong className="block text-2xl font-bold text-teal-800">
+                {allDoctors.length}
               </strong>
 
               <span className="text-xs font-semibold text-slate-600">
-                Years of trusted care
+                Doctors listed
               </span>
 
             </div>
@@ -475,34 +320,33 @@ const Home = () => {
 
           <div>
 
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-sky-600">
-              Why families choose us
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-teal-800">
+              Hospital at a glance
             </p>
 
-            <h2 className="mt-4 text-3xl font-black leading-tight text-slate-950 sm:text-4xl lg:text-5xl">
-              Care that feels personal, expertise you can trust.
+            <h2 className="mt-4 text-3xl font-bold leading-tight text-slate-950 sm:text-4xl">
+              Clear information to help plan your care.
             </h2>
 
             <p className="mt-6 max-w-xl leading-8 text-slate-600">
-              At Shri Krishna Hospital, we believe great healthcare starts
-              with listening. Our team combines clinical expertise with
-              warmth, clarity, and respect for every patient.
+              Review doctor listings, OPD details, departments and hospital
+              facilities, then contact the team to confirm what you need.
             </p>
 
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
 
               {[
-                'Experienced specialists',
-                'Advanced diagnostics',
-                'Transparent guidance',
-                'Patient-first support',
+                'Doctor roster and qualifications',
+                'OPD timings where listed',
+                'Hospital departments',
+                'Appointment request form',
               ].map((item) => (
                 <div
                   key={item}
-                  className="flex items-center gap-3 rounded-2xl border border-sky-200/80 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-400 hover:shadow-md"
+                  className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700"
                 >
 
-                  <span className="grid h-7 w-7 place-items-center rounded-full bg-sky-100 text-sm font-bold text-sky-600">
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-teal-50 text-sm font-bold text-teal-800">
                     <TbCheck aria-hidden="true" />
                   </span>
 
@@ -515,9 +359,9 @@ const Home = () => {
 
             <Link
               to="/about"
-              className="group mt-8 inline-flex items-center gap-2 font-bold text-sky-600 transition-colors hover:text-sky-800"
+              className="group mt-8 inline-flex items-center gap-2 font-bold text-teal-600 transition-colors hover:text-teal-800"
             >
-              Discover our story
+              About the hospital
 
               <span className="transition-transform duration-300 group-hover:translate-x-1">
                 <ArrowIcon />
@@ -532,17 +376,15 @@ const Home = () => {
       {/* =====================================================
           DEPARTMENTS
       ====================================================== */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-sky-100/70 to-cyan-50/80 py-16 sm:py-24">
+      <section className="bg-[#eef5f3] py-16 sm:py-20">
 
-        <div className="absolute -right-40 top-10 h-96 w-96 rounded-full bg-sky-300/20 blur-3xl" />
-
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
 
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
 
             <div>
 
-              <p className="text-sm font-bold uppercase tracking-[0.2em] text-sky-600">
+              <p className="text-sm font-bold uppercase tracking-[0.2em] text-teal-600">
                 Care under one roof
               </p>
 
@@ -551,15 +393,15 @@ const Home = () => {
               </h2>
 
               <p className="mt-4 max-w-xl leading-7 text-slate-600">
-                Specialist teams working together to provide complete,
-                coordinated healthcare for you and your family.
+                Browse departments and services listed by the hospital.
+                Contact the team to confirm clinician availability.
               </p>
 
             </div>
 
             <Link
               to="/departments"
-              className="inline-flex items-center gap-1.5 font-bold text-sky-600 transition-colors hover:text-sky-800"
+              className="inline-flex items-center gap-1.5 font-bold text-teal-600 transition-colors hover:text-teal-800"
             >
               View all departments
               <TbArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -573,10 +415,10 @@ const Home = () => {
               <Link
                 to={`/departments/${item.slug}`}
                 key={item.name}
-                className={`group rounded-3xl border border-sky-200/80 bg-gradient-to-br ${item.color} p-6 shadow-md transition-all duration-500 hover:-translate-y-2 hover:border-sky-400 hover:shadow-xl`}
+                className="group rounded-2xl border border-slate-200 bg-white p-6 transition-shadow hover:shadow-md"
               >
 
-                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-500 text-[1.75rem] text-white shadow-md shadow-sky-500/30 transition-all duration-500 group-hover:rotate-6 group-hover:scale-105">
+                <span className="grid h-12 w-12 place-items-center rounded-xl bg-teal-50 text-2xl text-teal-800">
                   <item.icon aria-hidden="true" />
                 </span>
 
@@ -588,7 +430,7 @@ const Home = () => {
                   {item.detail}
                 </p>
 
-                <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-sky-600 transition-transform duration-300 group-hover:translate-x-1">
+                <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-teal-800">
                   Learn more
                   <TbArrowRight className="h-4 w-4" aria-hidden="true" />
                 </span>
@@ -610,7 +452,7 @@ const Home = () => {
 
           <div>
 
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-sky-600">
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-teal-600">
               Meet your care team
             </p>
 
@@ -619,15 +461,15 @@ const Home = () => {
             </h2>
 
             <p className="mt-4 max-w-xl leading-7 text-slate-600">
-              Experienced professionals focused on clear communication,
-              personalised treatment and compassionate care.
+              Review the current doctor roster, qualifications and OPD
+              timings where they are listed.
             </p>
 
           </div>
 
           <Link
             to="/doctors"
-            className="inline-flex items-center gap-1.5 font-bold text-sky-600 transition-colors hover:text-sky-800"
+            className="inline-flex items-center gap-1.5 font-bold text-teal-600 transition-colors hover:text-teal-800"
           >
             Meet all doctors
             <TbArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -641,13 +483,13 @@ const Home = () => {
             <Link
               to="/doctors"
               key={doctor.id}
-              className="group overflow-hidden rounded-3xl border border-sky-200/80 bg-gradient-to-br from-white via-sky-50/50 to-cyan-50 shadow-md transition-all duration-500 hover:-translate-y-2 hover:border-sky-400 hover:shadow-xl"
+              className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md"
             >
 
-              <div className="relative h-56 overflow-hidden bg-sky-100">
+              <div className="relative h-56 overflow-hidden bg-teal-100">
 
-                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-sky-100 via-cyan-50 to-blue-100">
-                  <div className="flex h-28 w-28 items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-blue-700 text-4xl font-black text-white shadow-lg transition-transform duration-700 group-hover:scale-110">
+                <div className="flex h-full w-full items-center justify-center bg-teal-50">
+                  <div className="flex h-24 w-24 items-center justify-center rounded-full border border-teal-100 bg-white text-3xl font-bold text-teal-800">
                     {initials(doctor.name)}
                   </div>
                 </div>
@@ -660,15 +502,15 @@ const Home = () => {
                   {doctor.name}
                 </h3>
 
-                <p className="mt-1 text-sm font-medium text-sky-600">
+                <p className="mt-1 text-sm font-medium text-teal-600">
                   {doctor.speciality}
                 </p>
 
                 <p className="mt-1 text-xs font-medium text-slate-500">
-                  {doctor.qualification} · By prior appointment
+                  {doctor.qualification} · {doctor.opdTiming || 'OPD timing not listed'}
                 </p>
 
-                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 transition-all duration-300 group-hover:translate-x-1 group-hover:text-sky-600">
+                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-teal-800">
                   View profile
                   <TbArrowRight className="h-4 w-4" aria-hidden="true" />
                 </span>
@@ -684,25 +526,23 @@ const Home = () => {
       {/* =====================================================
           FACILITIES
       ====================================================== */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-sky-50 via-cyan-50/60 to-blue-50 py-16 sm:py-24">
+      <section className="bg-[#eef5f3] py-16 sm:py-20">
 
-        <div className="absolute -left-40 bottom-0 h-96 w-96 rounded-full bg-cyan-300/20 blur-3xl" />
-
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
 
           <div className="max-w-2xl">
 
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-sky-600">
-              Designed for better care
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-teal-600">
+              Hospital facilities
             </p>
 
             <h2 className="mt-3 text-3xl font-black text-slate-950 sm:text-4xl">
-              Everything you need, close at hand.
+              Explore the spaces at our hospital.
             </h2>
 
             <p className="mt-5 leading-8 text-slate-600">
-              From your first consultation to recovery, our facilities are
-              planned to make healthcare simpler, calmer, and more comfortable.
+              View facility information and photos. Contact the hospital to
+              confirm current availability before your visit.
             </p>
 
           </div>
@@ -712,20 +552,22 @@ const Home = () => {
             {facilities.map((facility) => (
               <div
                 key={facility.title}
-                className="group rounded-3xl border border-sky-200/80 bg-white p-7 shadow-sm transition-all duration-500 hover:-translate-y-2 hover:border-sky-400 hover:shadow-xl"
+                className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
               >
-
-                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-500 text-2xl font-bold text-white shadow-md shadow-sky-500/30 transition-all duration-300 group-hover:rotate-6 group-hover:scale-105">
-                  <facility.icon aria-hidden="true" />
-                </span>
-
-                <h3 className="mt-6 text-lg font-extrabold text-slate-900">
-                  {facility.title}
-                </h3>
-
-                <p className="mt-3 text-sm leading-7 text-slate-600">
-                  {facility.detail}
-                </p>
+                <img
+                  src={facility.image}
+                  alt={facility.title}
+                  loading="lazy"
+                  className="aspect-[16/10] w-full object-cover"
+                />
+                <div className="p-5">
+                  <h3 className="text-lg font-bold text-slate-900">
+                    {facility.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
+                    {facility.detail}
+                  </p>
+                </div>
 
               </div>
             ))}
@@ -744,17 +586,17 @@ const Home = () => {
 
           <div>
 
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-sky-600">
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-teal-600">
               A simpler healthcare journey
             </p>
 
             <h2 className="mt-3 text-3xl font-black leading-tight text-slate-950 sm:text-4xl lg:text-5xl">
-              From consultation to recovery, we stay with you.
+              Send a request, then confirm the details with our team.
             </h2>
 
             <p className="mt-5 max-w-xl leading-8 text-slate-600">
-              Our approach keeps every step clear and comfortable, so you
-              can focus on what matters most — getting better.
+              Appointment requests are enquiries, not confirmed bookings.
+              The hospital team will follow up to confirm availability.
             </p>
 
           </div>
@@ -764,26 +606,26 @@ const Home = () => {
             {[
               {
                 number: '01',
-                title: 'Consult',
-                text: 'Meet the right specialist for your needs.',
+                title: 'Send request',
+                text: 'Share your contact details and enquiry online.',
               },
               {
                 number: '02',
-                title: 'Treat',
-                text: 'Get a clear and personalised treatment plan.',
+                title: 'Team follows up',
+                text: 'The hospital contacts you about availability.',
               },
               {
                 number: '03',
-                title: 'Recover',
-                text: 'Continue care and support throughout recovery.',
+                title: 'Confirm visit',
+                text: 'Confirm the appointment details with the hospital.',
               },
             ].map((step) => (
               <div
                 key={step.number}
-                className="group rounded-3xl border border-sky-200 bg-white p-6 shadow-sm transition-all duration-500 hover:-translate-y-2 hover:border-sky-400 hover:shadow-xl"
+                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
               >
 
-                <span className="text-sm font-black text-sky-500">
+                <span className="text-sm font-black text-teal-500">
                   {step.number}
                 </span>
 
@@ -804,75 +646,52 @@ const Home = () => {
       </section>
 
       {/* =====================================================
-          TESTIMONIALS
+          VISIT INFORMATION
       ====================================================== */}
-      <section className="bg-white py-16 sm:py-24">
-
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-
-            <div>
-
-              <p className="text-sm font-bold uppercase tracking-[0.2em] text-sky-600">
-                Patient voices
-              </p>
-
-              <h2 className="mt-3 text-3xl font-black text-slate-950 sm:text-4xl">
-                Care people remember.
-              </h2>
-
-            </div>
-
-            <span className="text-sm font-semibold text-slate-600">
-              Real comfort. Clear communication.
+      <section className="bg-white py-16 sm:py-20">
+        <div className="mx-auto grid max-w-7xl gap-6 px-5 sm:px-8 md:grid-cols-2 lg:px-10">
+          <article className="rounded-2xl border border-slate-200 bg-[#f7faf9] p-6 sm:p-8">
+            <span className="grid h-11 w-11 place-items-center rounded-xl bg-teal-50 text-teal-800">
+              <TbMapPin className="h-5 w-5" aria-hidden="true" />
             </span>
+            <h2 className="mt-5 text-xl font-bold text-slate-900">Visit the hospital</h2>
+            <p className="mt-2 max-w-md text-sm leading-6 text-slate-600">
+              House No. 4, Near Post Office, New Jail Road, Karond, Bhopal, Madhya Pradesh.
+            </p>
+            <a
+              href="https://maps.google.com/?q=House+No.+4+Near+Post+Office+New+Jail+Road+Karond+Bhopal"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-teal-800 hover:text-teal-900"
+            >
+              Get directions
+              <ArrowIcon />
+            </a>
+          </article>
 
-          </div>
-
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-
-            {testimonials.map((testimonial) => (
-              <article
-                key={testimonial.name}
-                className="group rounded-3xl border border-sky-200/80 bg-gradient-to-br from-white via-sky-50/40 to-cyan-50/60 p-7 shadow-md transition-all duration-500 hover:-translate-y-1 hover:border-sky-400 hover:shadow-xl"
+          <article className="rounded-2xl border border-slate-200 bg-[#f7faf9] p-6 sm:p-8">
+            <span className="grid h-11 w-11 place-items-center rounded-xl bg-teal-50 text-teal-800">
+              <TbPhoneCall className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <h2 className="mt-5 text-xl font-bold text-slate-900">Need help planning your visit?</h2>
+            <p className="mt-2 max-w-md text-sm leading-6 text-slate-600">
+              Call for emergency assistance, or send an appointment request and the hospital team can follow up with you.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a
+                href={emergencyContact.callHref}
+                className="inline-flex items-center gap-2 rounded-full bg-teal-700 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-teal-800"
               >
-
-                <div className="flex gap-1 text-amber-500" aria-label="5 out of 5 stars">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <TbStarFilled key={star} className="h-5 w-5" aria-hidden="true" />
-                  ))}
-                </div>
-
-                <blockquote className="mt-5 text-base leading-7 text-slate-700 sm:text-lg sm:leading-8">
-                  “{testimonial.quote}”
-                </blockquote>
-
-                <div className="mt-6 flex items-center gap-3">
-
-                  <span className="grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-sky-500 to-cyan-500 font-bold text-white shadow-md">
-                    {testimonial.name.charAt(0)}
-                  </span>
-
-                  <span>
-
-                    <strong className="block text-sm text-slate-900">
-                      {testimonial.name}
-                    </strong>
-
-                    <small className="text-xs text-slate-600">
-                      {testimonial.detail}
-                    </small>
-
-                  </span>
-
-                </div>
-
-              </article>
-            ))}
-
-          </div>
-
+                Emergency: {emergencyContact.label}
+              </a>
+              <Link
+                to="/contact#appointment"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-5 py-3 text-sm font-bold text-slate-800 transition-colors hover:border-teal-700 hover:text-teal-800"
+              >
+                Request appointment
+              </Link>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -881,15 +700,11 @@ const Home = () => {
       ====================================================== */}
       <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8 sm:pb-24 lg:px-10">
 
-        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-r from-sky-950 via-sky-900 to-cyan-900 px-6 py-14 text-white shadow-2xl shadow-sky-900/30 sm:px-12 lg:flex lg:items-center lg:justify-between lg:px-16">
-
-          <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full border border-sky-300/20 bg-sky-400/10" />
-
-          <div className="absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-cyan-400/10 blur-3xl" />
+        <div className="relative rounded-3xl bg-[#124b46] px-6 py-12 text-white sm:px-12 lg:flex lg:items-center lg:justify-between lg:px-16">
 
           <div className="relative">
 
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-sky-300">
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-teal-300">
               Your health matters
             </p>
 
@@ -897,7 +712,7 @@ const Home = () => {
               Ready to take the next step?
             </h2>
 
-            <p className="mt-4 max-w-lg leading-7 text-sky-100">
+            <p className="mt-4 max-w-lg leading-7 text-teal-100">
               Talk to our care team and find the right department or
               specialist for your healthcare needs.
             </p>
@@ -905,10 +720,10 @@ const Home = () => {
           </div>
 
           <Link
-            to="/contact"
-            className="group relative mt-8 inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-sky-400 px-7 py-4 text-sm font-bold text-sky-950 shadow-xl shadow-sky-500/30 transition-all duration-300 hover:-translate-y-1 hover:bg-sky-300 hover:shadow-2xl lg:mt-0"
+            to="/contact#appointment"
+            className="group relative mt-8 inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-bold text-teal-900 transition-colors hover:bg-teal-50 lg:mt-0"
           >
-            Book an appointment
+            Request an appointment
 
             <span className="transition-transform duration-300 group-hover:translate-x-1">
               <ArrowIcon />

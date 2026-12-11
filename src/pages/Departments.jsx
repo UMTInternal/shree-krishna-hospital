@@ -16,7 +16,7 @@ import {
   categoryLabel,
   departments as departmentsList,
 } from '../data/departments.js'
-import { focusOf } from '../data/photos.js'
+import { focusOf, photos } from '../data/photos.js'
 
 const matchesSearch = (dept, query) => {
   if (!query) return true
@@ -68,15 +68,13 @@ function Departments() {
       <section className="relative overflow-hidden bg-slate-950 text-white">
 
         <img
-          src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1800&q=85"
+          src={photos.buildingEntrance}
           alt=""
-          onError={hideBrokenImage}
-          className="absolute inset-0 h-full w-full object-cover opacity-60"
+          style={{ objectPosition: focusOf(photos.buildingEntrance) }}
+          className="absolute inset-0 h-full w-full object-cover"
         />
 
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/70 to-sky-950/40" />
-
-        <div className="pointer-events-none absolute -right-32 top-0 h-96 w-96 rounded-full bg-cyan-400/20 blur-3xl" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/70 to-teal-950/40" />
 
         <div className="relative mx-auto max-w-7xl px-5 pb-28 pt-16 sm:px-8 sm:pt-20 lg:px-10 lg:pb-32">
 
@@ -98,27 +96,26 @@ function Departments() {
 
             <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-cyan-100 backdrop-blur-md">
               <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-300 shadow-[0_0_12px_rgba(103,232,249,0.9)]" />
-              Medical Excellence
+              Hospital departments
             </span>
 
             <h1 className="mt-6 text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
               Specialist care,{' '}
-              <span className="bg-gradient-to-r from-cyan-300 to-sky-300 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-cyan-300 to-teal-300 bg-clip-text text-transparent">
                 all under one roof.
               </span>
             </h1>
 
             <p className="mt-6 max-w-2xl text-base leading-8 text-slate-200 sm:text-lg">
-              {departmentsList.length} departments backed by experienced
-              specialists, modern infrastructure and a patient-first approach,
-              so you and your family get the right care at the right time.
+              Browse the departments and services listed by the hospital.
+              Contact the team to confirm clinician availability and OPD details.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-4">
 
               <a
                 href="#department-list"
-                className="group inline-flex items-center gap-3 rounded-full bg-cyan-400 px-7 py-4 text-sm font-bold text-slate-950 shadow-[0_10px_35px_rgba(34,211,238,0.35)] transition-all duration-300 hover:-translate-y-1 hover:bg-cyan-300"
+                className="group inline-flex items-center gap-3 rounded-full bg-teal-700 px-7 py-4 text-sm font-bold text-white transition-colors hover:bg-teal-600"
               >
                 Find a department
                 <span className="transition-transform duration-300 group-hover:translate-x-1">
@@ -146,23 +143,23 @@ function Departments() {
       ====================================================== */}
       <section className="relative z-10 mx-auto -mt-14 max-w-7xl px-5 sm:px-8 lg:px-10">
 
-        <div className="grid overflow-hidden rounded-3xl border border-sky-200 bg-white shadow-[0_20px_60px_rgba(2,132,199,0.16)] grid-cols-2 lg:grid-cols-4">
+        <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm grid-cols-2 lg:grid-cols-4">
 
           {[
             { icon: TbBuildingHospital, value: departmentsList.filter((dept) => dept.category !== 'units').length, label: 'Specialities' },
-            { icon: TbAmbulance, value: '24/7', label: 'Emergency & ICU' },
+            { icon: TbAmbulance, value: '24/7', label: 'Emergency support' },
             { icon: TbStethoscope, value: categories.length - 1, label: 'Care groups' },
-            { icon: TbHeartHandshake, value: '1', label: 'Coordinated care team' },
+            { icon: TbHeartHandshake, value: 'Call', label: 'Confirm availability' },
           ].map((item, index) => (
             <div
               key={item.label}
-              className={`group flex items-center gap-3 px-4 py-6 transition-colors hover:bg-sky-50 sm:gap-4 sm:px-6 ${
-                index % 2 === 0 ? 'border-r border-sky-100' : ''
-              } ${index < 2 ? 'border-b border-sky-100 lg:border-b-0' : ''} ${
+              className={`flex items-center gap-3 px-4 py-6 sm:gap-4 sm:px-6 ${
+                index % 2 === 0 ? 'border-r border-teal-100' : ''
+              } ${index < 2 ? 'border-b border-teal-100 lg:border-b-0' : ''} ${
                 index === 1 ? 'lg:border-r' : ''
               }`}
             >
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-500 text-2xl text-white shadow-lg shadow-sky-500/25 transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-6 sm:h-14 sm:w-14 sm:text-[1.75rem]">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-teal-50 text-2xl text-teal-800 sm:h-14 sm:w-14 sm:text-[1.75rem]">
                 <item.icon aria-hidden="true" />
               </span>
 
@@ -191,7 +188,7 @@ function Departments() {
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
 
           <div>
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-sky-600">
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-teal-600">
               Browse by speciality
             </p>
 
@@ -213,7 +210,7 @@ function Departments() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search a department, doctor or treatment"
-              className="w-full rounded-full border border-sky-200 bg-white py-3.5 pl-12 pr-5 text-sm font-medium text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
+              className="w-full rounded-full border border-teal-200 bg-white py-3.5 pl-12 pr-5 text-sm font-medium text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:ring-4 focus:ring-teal-100"
             />
           </label>
 
@@ -233,15 +230,15 @@ function Departments() {
                 aria-pressed={isActive}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-bold transition-all duration-300 ${
                   isActive
-                    ? 'border-sky-600 bg-sky-600 text-white shadow-lg shadow-sky-600/25'
-                    : 'border-sky-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-sky-400 hover:text-sky-700'
+                    ? 'border-teal-600 bg-teal-600 text-white shadow-lg shadow-teal-600/25'
+                    : 'border-teal-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-teal-400 hover:text-teal-700'
                 }`}
               >
                 {category.label}
 
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs ${
-                    isActive ? 'bg-white/20' : 'bg-sky-50 text-sky-700'
+                    isActive ? 'bg-white/20' : 'bg-teal-50 text-teal-700'
                   }`}
                 >
                   {countFor(category.id)}
@@ -265,11 +262,11 @@ function Departments() {
                 key={dept.slug}
                 to={`/departments/${dept.slug}`}
                 style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}
-                className="group flex flex-col overflow-hidden rounded-3xl border border-sky-200/80 bg-white text-left shadow-md transition-all duration-500 animate-[home-card_0.5s_ease-out_both] hover:-translate-y-2 hover:border-sky-400 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200"
+                className="group flex flex-col overflow-hidden rounded-3xl border border-teal-200/80 bg-white text-left shadow-md transition-all duration-500 animate-[home-card_0.5s_ease-out_both] hover:-translate-y-2 hover:border-teal-400 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
               >
 
                 {/* Image */}
-                <div className="relative h-48 overflow-hidden bg-gradient-to-br from-sky-400 to-cyan-500">
+                <div className="relative h-48 overflow-hidden bg-gradient-to-br from-teal-400 to-cyan-500">
 
                   <span className="absolute inset-0 grid place-items-center text-7xl text-white/60">
                     <dept.icon aria-hidden="true" />
@@ -286,7 +283,7 @@ function Departments() {
 
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-transparent" />
 
-                  <span className="absolute left-4 top-4 grid h-11 w-11 place-items-center rounded-2xl bg-white/90 text-2xl text-sky-600 shadow-md backdrop-blur-md transition-transform duration-500 group-hover:rotate-6 group-hover:scale-110">
+                  <span className="absolute left-4 top-4 grid h-11 w-11 place-items-center rounded-2xl bg-white/90 text-2xl text-teal-600 shadow-md backdrop-blur-md transition-transform duration-500 group-hover:rotate-6 group-hover:scale-110">
                     <dept.icon aria-hidden="true" />
                   </span>
 
@@ -306,7 +303,7 @@ function Departments() {
                 {/* Body */}
                 <div className="flex flex-1 flex-col p-6">
 
-                  <h3 className="text-lg font-extrabold leading-snug text-slate-900 transition-colors group-hover:text-sky-700">
+                  <h3 className="text-lg font-extrabold leading-snug text-slate-900 transition-colors group-hover:text-teal-700">
                     {dept.name}
                   </h3>
 
@@ -318,14 +315,14 @@ function Departments() {
                     {dept.facilities.slice(0, 2).map((service) => (
                       <span
                         key={service}
-                        className="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700"
+                        className="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-700"
                       >
                         {service}
                       </span>
                     ))}
                   </div>
 
-                  <div className="mt-auto flex items-center justify-between gap-3 border-t border-sky-100 pt-4">
+                  <div className="mt-auto flex items-center justify-between gap-3 border-t border-teal-100 pt-4">
 
                     <span className="text-xs text-slate-500">
                       Head
@@ -334,7 +331,7 @@ function Departments() {
                       </strong>
                     </span>
 
-                    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-sky-600 transition-transform duration-300 group-hover:translate-x-1">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-teal-600 transition-transform duration-300 group-hover:translate-x-1">
                       View department
                       <ArrowIcon />
                     </span>
@@ -348,9 +345,9 @@ function Departments() {
 
           </div>
         ) : (
-          <div className="mt-6 rounded-3xl border border-dashed border-sky-300 bg-white px-6 py-16 text-center">
+          <div className="mt-6 rounded-3xl border border-dashed border-teal-300 bg-white px-6 py-16 text-center">
 
-            <TbSearch className="mx-auto h-12 w-12 text-sky-400" aria-hidden="true" />
+            <TbSearch className="mx-auto h-12 w-12 text-teal-400" aria-hidden="true" />
 
             <h3 className="mt-4 text-xl font-extrabold text-slate-900">
               No department found
@@ -364,7 +361,7 @@ function Departments() {
             <button
               type="button"
               onClick={resetFilters}
-              className="mt-6 rounded-full bg-sky-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-sky-700"
+              className="mt-6 rounded-full bg-teal-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-teal-700"
             >
               Clear filters
             </button>
@@ -377,12 +374,12 @@ function Departments() {
       {/* =====================================================
           HOW IT WORKS
       ====================================================== */}
-      <section className="bg-gradient-to-b from-sky-100/70 to-cyan-50/80 py-16 sm:py-20">
+      <section className="bg-gradient-to-b from-teal-100/70 to-cyan-50/80 py-16 sm:py-20">
 
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
 
           <div className="text-center">
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-sky-600">
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-teal-600">
               Your visit, simplified
             </p>
 
@@ -401,7 +398,7 @@ function Departments() {
               },
               {
                 step: '02',
-                title: 'Book an appointment',
+                title: 'Request an appointment',
                 text: 'Reach us through the contact page or a quick call to pick a convenient time.',
               },
               {
@@ -412,9 +409,9 @@ function Departments() {
             ].map((item) => (
               <div
                 key={item.step}
-                className="relative rounded-3xl border border-sky-200/80 bg-white p-7 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                className="relative rounded-3xl border border-teal-200/80 bg-white p-7 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
               >
-                <span className="text-5xl font-black text-sky-100">
+                <span className="text-5xl font-black text-teal-100">
                   {item.step}
                 </span>
 
@@ -438,7 +435,7 @@ function Departments() {
       ====================================================== */}
       <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
 
-        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-r from-sky-700 via-sky-600 to-cyan-600 px-6 py-12 text-white shadow-2xl shadow-sky-900/20 sm:px-12">
+        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-r from-teal-700 via-teal-600 to-cyan-600 px-6 py-12 text-white shadow-2xl shadow-teal-900/20 sm:px-12">
 
           <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
 
@@ -449,7 +446,7 @@ function Departments() {
                 Not sure which department you need?
               </h2>
 
-              <p className="mt-3 leading-7 text-sky-100">
+              <p className="mt-3 leading-7 text-teal-100">
                 Tell us your symptoms and our care team will connect you with
                 the right specialist.
               </p>
@@ -458,8 +455,8 @@ function Departments() {
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
 
               <Link
-                to="/contact"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-4 text-sm font-bold text-sky-700 shadow-lg transition hover:-translate-y-1"
+                to="/contact#appointment"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-4 text-sm font-bold text-teal-700 shadow-lg transition hover:-translate-y-1"
               >
                 Contact care team
                 <ArrowIcon />

@@ -32,7 +32,7 @@ const CheckIcon = () => (
 function DepartmentNotFound() {
   return (
     <section className="mx-auto max-w-3xl px-5 py-24 text-center">
-      <TbStethoscope className="mx-auto h-16 w-16 text-sky-500" aria-hidden="true" />
+      <TbStethoscope className="mx-auto h-16 w-16 text-teal-500" aria-hidden="true" />
 
       <h1 className="mt-6 text-3xl font-black text-slate-950">
         Department not found
@@ -44,7 +44,7 @@ function DepartmentNotFound() {
 
       <Link
         to="/departments"
-        className="mt-8 inline-flex items-center gap-2 rounded-full bg-sky-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-sky-700"
+        className="mt-8 inline-flex items-center gap-2 rounded-full bg-teal-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-teal-700"
       >
         View all departments
         <ArrowIcon />
@@ -71,7 +71,7 @@ function DepartmentDetail() {
       ====================================================== */}
       <section className="relative overflow-hidden bg-slate-900 text-white">
 
-        <div className="absolute inset-0 bg-gradient-to-br from-sky-800 to-cyan-900">
+        <div className="absolute inset-0 bg-gradient-to-br from-teal-800 to-cyan-900">
           <img
             key={dept.slug}
             src={dept.image}
@@ -170,7 +170,7 @@ function DepartmentDetail() {
             {dept.facilities.map((item) => (
               <li
                 key={item}
-                className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 font-medium text-slate-800 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md"
+                className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 font-medium text-slate-800 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md"
               >
                 <CheckIcon />
                 {item}
@@ -187,7 +187,7 @@ function DepartmentDetail() {
             {dept.conditions.map((item) => (
               <span
                 key={item}
-                className="rounded-full border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-semibold text-sky-800"
+                className="rounded-full border border-teal-200 bg-teal-50 px-4 py-2 text-sm font-semibold text-teal-800"
               >
                 {item}
               </span>
@@ -195,14 +195,14 @@ function DepartmentDetail() {
           </div>
 
           {/* Head of department */}
-          <div className="mt-12 flex flex-col gap-5 rounded-3xl border border-slate-200 bg-gradient-to-br from-white to-sky-50 p-6 sm:flex-row sm:items-center">
+          <div className="mt-12 flex flex-col gap-5 rounded-3xl border border-slate-200 bg-gradient-to-br from-white to-teal-50 p-6 sm:flex-row sm:items-center">
 
-            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-500 text-2xl font-black text-white shadow-lg shadow-sky-500/25">
+            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-500 text-2xl font-black text-white shadow-lg shadow-teal-500/25">
               {dept.head.replace('Dr. ', '').charAt(0)}
             </span>
 
             <div className="flex-1">
-              <p className="text-xs font-bold uppercase tracking-[0.15em] text-sky-600">
+              <p className="text-xs font-bold uppercase tracking-[0.15em] text-teal-600">
                 Head of Department
               </p>
 
@@ -217,7 +217,7 @@ function DepartmentDetail() {
 
             <Link
               to="/doctors"
-              className="inline-flex items-center gap-2 text-sm font-bold text-sky-700 transition hover:gap-3"
+              className="inline-flex items-center gap-2 text-sm font-bold text-teal-700 transition hover:gap-3"
             >
               Meet the team
               <ArrowIcon />
@@ -231,7 +231,7 @@ function DepartmentDetail() {
         <aside className="space-y-6 lg:sticky lg:top-36 lg:self-start">
 
           {/* Appointment card */}
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 to-sky-950 p-7 text-white shadow-xl">
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 to-teal-950 p-7 text-white shadow-xl">
 
             <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-cyan-400/20 blur-2xl" />
 
@@ -240,12 +240,12 @@ function DepartmentDetail() {
             </h2>
 
             <p className="relative mt-2 text-sm leading-6 text-slate-300">
-              Book an appointment with our {dept.name.split(' & ')[0]} team,
+              Send an appointment request to our {dept.name.split(' & ')[0]} team,
               or call us for any urgent help.
             </p>
 
             <Link
-              to="/contact"
+              to="/contact#appointment"
               className="relative mt-6 flex items-center justify-center gap-2 rounded-full bg-cyan-400 px-5 py-3.5 text-sm font-bold text-slate-950 transition hover:-translate-y-0.5 hover:bg-cyan-300"
             >
               Book appointment
@@ -282,8 +282,8 @@ function DepartmentDetail() {
                     className={({ isActive }) =>
                       `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
                         isActive
-                          ? 'bg-sky-600 text-white'
-                          : 'text-slate-700 hover:bg-sky-50 hover:text-sky-700'
+                          ? 'bg-teal-600 text-white'
+                          : 'text-slate-700 hover:bg-teal-50 hover:text-teal-700'
                       }`
                     }
                   >
@@ -304,13 +304,13 @@ function DepartmentDetail() {
           RELATED
       ====================================================== */}
       {related.length > 0 && (
-        <section className="bg-gradient-to-b from-sky-50 to-white py-14 sm:py-16">
+        <section className="bg-gradient-to-b from-teal-50 to-white py-14 sm:py-16">
 
           <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
 
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div>
-                <p className="text-sm font-bold uppercase tracking-[0.2em] text-sky-600">
+                <p className="text-sm font-bold uppercase tracking-[0.2em] text-teal-600">
                   {categoryLabel(dept.category)}
                 </p>
 
@@ -321,7 +321,7 @@ function DepartmentDetail() {
 
               <Link
                 to="/departments"
-                className="inline-flex items-center gap-1.5 font-bold text-sky-600 transition hover:text-sky-800"
+                className="inline-flex items-center gap-1.5 font-bold text-teal-600 transition hover:text-teal-800"
               >
                 View all departments
                 <ArrowIcon />
@@ -333,14 +333,14 @@ function DepartmentDetail() {
                 <Link
                   key={item.slug}
                   to={`/departments/${item.slug}`}
-                  className="group flex items-start gap-4 rounded-3xl border border-sky-200/80 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-400 hover:shadow-xl"
+                  className="group flex items-start gap-4 rounded-3xl border border-teal-200/80 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-teal-400 hover:shadow-xl"
                 >
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sky-50 text-2xl text-sky-600 transition-transform duration-300 group-hover:rotate-6">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-teal-50 text-2xl text-teal-600 transition-transform duration-300 group-hover:rotate-6">
                     <item.icon aria-hidden="true" />
                   </span>
 
                   <span>
-                    <strong className="block font-extrabold text-slate-900 group-hover:text-sky-700">
+                    <strong className="block font-extrabold text-slate-900 group-hover:text-teal-700">
                       {item.name}
                     </strong>
                     <span className="mt-1 block text-sm leading-6 text-slate-600">

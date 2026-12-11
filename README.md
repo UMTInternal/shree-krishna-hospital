@@ -1,16 +1,19 @@
-# React + Vite
+# Shree Krishna Hospital website
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React/Vite frontend with an Express API and a MongoDB-backed enquiries dashboard.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Make sure MongoDB is running locally on `127.0.0.1:27017`.
+2. Copy `.env.example` to `.env`.
+3. Set `ADMIN_EMAIL`, an `ADMIN_PASSWORD` with at least 8 characters, and a `SESSION_SECRET` with at least 32 characters. Longer passwords are safer.
+4. Run `npm run dev`. The website opens at `http://localhost:5174`; the API runs on port `3001`.
+5. Open `http://localhost:5174/admin` and sign in with the admin credentials from `.env`.
 
-## React Compiler
+The public form accepts appointment requests and general enquiries. Requests are saved in the `enquiries` collection in the database named by `MONGODB_DATABASE`. Admins can filter requests, update their status, edit enquiry details, or permanently delete entries.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Production
 
-## Expanding the ESLint configuration
+Set `NODE_ENV=production` and configure `MONGODB_URI`, `MONGODB_DATABASE`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `SESSION_SECRET` in the hosting provider's environment settings. Build the frontend with `npm run build`, then start the combined API and static site with `npm start`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Do not commit `.env` or use development credentials in production. The application uses MongoDB driver's default connection-pool settings; tune them only if real traffic or connection metrics require it.

@@ -1,10 +1,17 @@
 import { TbClockHour4, TbMapPin, TbPhoneCall } from 'react-icons/tb'
+import { emergencyContact, hospitalHelplines } from '../data/hospitalPhones.js'
 
 const infoItems = [
   {
     label: 'Emergency 24/7',
-    value: '+91 82694 79995',
-    href: 'tel:+918269479995',
+    value: emergencyContact.label,
+    href: emergencyContact.callHref,
+    icon: 'phone',
+  },
+  {
+    label: 'Helpline',
+    value: hospitalHelplines[0].label,
+    href: hospitalHelplines[0].href,
     icon: 'phone',
   },
 
@@ -100,10 +107,10 @@ const HospitalTopBar = () => {
         </span>
 
         <a
-          href="tel:+918269479995"
+          href={emergencyContact.callHref}
           className="font-bold text-white transition-colors hover:text-cyan-100"
         >
-          +91 82694 79995
+          {emergencyContact.label}
         </a>
       </div>
     </>

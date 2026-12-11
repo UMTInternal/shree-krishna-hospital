@@ -34,9 +34,10 @@ import {
   TbWoman,
 } from 'react-icons/tb'
 import { photos } from './photos.js'
+import { emergencyContact } from './hospitalPhones.js'
 
-export const EMERGENCY_PHONE = '+918269479995'
-export const EMERGENCY_PHONE_LABEL = '+91 82694 79995'
+export const EMERGENCY_PHONE = emergencyContact.number
+export const EMERGENCY_PHONE_LABEL = emergencyContact.label
 
 export const categories = [
   { id: 'all', label: 'All departments' },
