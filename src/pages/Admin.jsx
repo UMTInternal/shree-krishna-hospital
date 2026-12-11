@@ -502,12 +502,12 @@ function Admin() {
       <div className={`lg:grid lg:min-h-screen lg:transition-[grid-template-columns] lg:duration-300 ${
         isSidebarCollapsed
           ? 'lg:grid-cols-[80px_minmax(0,1fr)]'
-          : 'lg:grid-cols-[258px_minmax(0,1fr)]'
+          : 'lg:grid-cols-[236px_minmax(0,1fr)]'
       }`}>
         <aside
-          className={`fixed inset-y-0 left-0 z-50 flex h-screen w-[258px] flex-col border-r border-white/10 bg-gradient-to-b from-teal-950 via-[#0b3d42] to-slate-950 px-5 py-6 text-white shadow-xl transition-[width,transform] duration-300 ease-in-out lg:sticky lg:top-0 lg:z-20 lg:translate-x-0 lg:shadow-none ${
+          className={`fixed inset-y-0 left-0 z-50 flex h-screen w-[236px] flex-col border-r border-white/10 bg-gradient-to-b from-teal-950 via-[#0b3d42] to-slate-950 px-5 py-6 text-white shadow-xl transition-[width,transform] duration-300 ease-in-out lg:sticky lg:top-0 lg:z-20 lg:translate-x-0 lg:shadow-none ${
             isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
-          } ${isSidebarCollapsed ? 'lg:w-20 lg:px-3' : 'lg:w-[258px] lg:px-5'}`}
+          } ${isSidebarCollapsed ? 'lg:w-20 lg:px-3' : 'lg:w-[236px] lg:px-5'}`}
           id="admin-sidebar"
         >
           <div className={`flex items-center justify-between px-2 ${isSidebarCollapsed ? 'lg:justify-center lg:px-0' : ''}`}>
@@ -1126,16 +1126,16 @@ function Admin() {
                 </section>
               )}
 
-              <div className="hidden overflow-x-auto xl:block">
-                <table className="w-full min-w-[1040px] border-collapse text-left">
+              <div className="hidden overflow-hidden 2xl:block">
+                <table className="w-full table-fixed border-collapse text-left">
                   <thead className="border-b border-slate-200 bg-slate-50 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-500">
                     <tr>
-                      <th className="px-5 py-4">Patient</th>
-                      <th className="px-4 py-4">Mobile</th>
-                      <th className="px-4 py-4">Request details</th>
-                      <th className="px-4 py-4">Received</th>
-                      <th className="px-4 py-4">Status</th>
-                      <th className="w-[190px] px-4 py-4 text-center">Actions</th>
+                      <th className="w-[15%] px-5 py-4">Patient</th>
+                      <th className="w-[13%] px-4 py-4">Mobile</th>
+                      <th className="w-[27%] px-4 py-4">Request details</th>
+                      <th className="w-[16%] px-4 py-4">Received</th>
+                      <th className="w-[14%] px-4 py-4">Status</th>
+                      <th className="w-[15%] px-4 py-4 text-center">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -1147,7 +1147,7 @@ function Admin() {
                               {item.name.slice(0, 1).toUpperCase()}
                             </span>
                             <div className="min-w-0">
-                              <p className="max-w-[170px] truncate text-sm font-bold text-slate-900" title={item.name}>
+                              <p className="max-w-[170px] break-words text-sm font-bold text-slate-900" title={item.name}>
                                 {item.name}
                               </p>
                               <span className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide ${
@@ -1171,7 +1171,7 @@ function Admin() {
                         <td className="max-w-[280px] px-4 py-3.5">
                           {item.type === 'appointment' ? (
                             <>
-                              <p className="truncate text-sm font-semibold text-slate-800" title={item.doctor}>
+                              <p className="break-words text-sm font-semibold text-slate-800" title={item.doctor}>
                                 {item.doctor || 'Doctor not assigned yet'}
                               </p>
                               <p className="mt-1 text-xs text-slate-500">
@@ -1190,18 +1190,18 @@ function Admin() {
                                 </p>
                               )}
                               {item.message && (
-                                <p className="mt-1 max-w-[260px] truncate text-xs text-slate-600" title={item.message}>
+                                <p className="mt-1 max-w-[260px] whitespace-pre-wrap break-words text-xs text-slate-600" title={item.message}>
                                   Note: {item.message}
                                 </p>
                               )}
                             </>
                           ) : (
-                            <p className="max-w-[260px] truncate text-sm text-slate-600" title={item.message}>
+                            <p className="max-w-[260px] whitespace-pre-wrap break-words text-sm text-slate-600" title={item.message}>
                               {item.message}
                             </p>
                           )}
                           {item.followUpNote && (
-                            <p className="mt-1 max-w-[260px] truncate text-xs font-medium text-teal-800" title={item.followUpNote}>
+                            <p className="mt-1 max-w-[260px] whitespace-pre-wrap break-words text-xs font-medium text-teal-800" title={item.followUpNote}>
                               Follow-up: {item.followUpNote}
                             </p>
                           )}
@@ -1264,9 +1264,9 @@ function Admin() {
                 </table>
               </div>
 
-              <div className="space-y-3 p-4 sm:p-6 xl:hidden">
+              <div className="space-y-3 p-4 sm:p-6 2xl:hidden">
                 {enquiries.length > 0 && (
-                  <div className="hidden grid-cols-[minmax(0,1.05fr)_minmax(0,1.25fr)_minmax(220px,0.8fr)] px-5 pb-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400 lg:grid">
+                  <div className="hidden grid-cols-[minmax(0,0.8fr)_minmax(0,1.25fr)_minmax(220px,0.8fr)] px-5 pb-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400 lg:grid">
                     <span>Patient</span>
                     <span>Request details</span>
                     <span>Status &amp; actions</span>
@@ -1283,14 +1283,14 @@ function Admin() {
                         statusAccentClassNames[item.status] || 'bg-slate-300'
                       }`}
                     />
-                    <div className="grid gap-4 pl-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.25fr)_minmax(220px,0.8fr)] lg:items-center">
+                    <div className="grid gap-4 pl-1 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.25fr)_minmax(220px,0.8fr)] lg:items-center">
                       <div className="min-w-0">
                         <div className="flex items-start gap-3">
                           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-teal-50 text-sm font-extrabold text-teal-800 ring-1 ring-inset ring-teal-100">
                             {item.name.slice(0, 1).toUpperCase()}
                           </span>
                           <div className="min-w-0">
-                            <h3 className="truncate font-bold text-slate-900">{item.name}</h3>
+                            <h3 className="break-words font-bold text-slate-900">{item.name}</h3>
                             <span className={`mt-1.5 inline-flex rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide ${
                               item.type === 'appointment'
                                 ? 'bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-100'
