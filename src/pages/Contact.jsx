@@ -7,6 +7,13 @@ const contactGroups = [
   { label: 'Appointments', phones: appointmentPhones },
 ]
 
+function getLocalDateInputValue() {
+  const now = new Date()
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10)
+}
+
 const Contact = () => {
   const [requestType, setRequestType] = useState('appointment')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -40,7 +47,8 @@ const Contact = () => {
     }
 
     if (requestType === 'appointment') {
-      payload.patientAvailability = formData.get('patientAvailability')
+      payload.patientPreferredDate = formData.get('patientPreferredDate')
+      payload.patientPreferredTime = formData.get('patientPreferredTime')
       payload.message = formData.get('message')
     } else {
       payload.message = formData.get('message')
@@ -225,14 +233,22 @@ const Contact = () => {
                 <>
                   <div className="grid grid-cols-2 gap-4 sm:contents">
                     <label className="grid min-w-0 gap-2 text-sm font-semibold text-slate-700">
-                      When are you available?
+                      Preferred availability date
                       <input
                         className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2.5 font-normal outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
-                        maxLength={160}
-                        name="patientAvailability"
-                        placeholder="e.g. weekdays after 4 PM, or any weekday morning"
+                        min={getLocalDateInputValue()}
+                        name="patientPreferredDate"
                         required
-                        type="text"
+                        type="date"
+                      />
+                    </label>
+                    <label className="grid min-w-0 gap-2 text-sm font-semibold text-slate-700">
+                      Preferred availability time
+                      <input
+                        className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2.5 font-normal outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
+                        name="patientPreferredTime"
+                        required
+                        type="time"
                       />
                     </label>
                     <label className="grid min-w-0 gap-2 text-sm font-semibold text-slate-700">

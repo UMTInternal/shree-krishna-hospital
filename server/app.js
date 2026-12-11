@@ -49,11 +49,15 @@ function isValidDate(value) {
   return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value
 }
 
+function isValidTime(value) {
+  return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value)
+}
+
 function getIndiaToday() {
   return new Date(Date.now() + 330 * 60 * 1000).toISOString().slice(0, 10)
 }
 
-export function validateEnquiry(body) {
+export function validateEnquiry(body, { requirePatientAvailability = true } = {}) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return { error: 'Please submit a valid request.' }
   }
@@ -89,7 +93,21 @@ export function validateEnquiry(body) {
       body.preferredDate !== null &&
       body.preferredDate !== ''
     const preferredDate = hasPreferredDate ? body.preferredDate : null
-    const patientAvailability = getText(body.patientAvailability, 160)
+    const hasPatientPreferredDate =
+      body.patientPreferredDate !== undefined &&
+      body.patientPreferredDate !== null &&
+      body.patientPreferredDate !== ''
+    const patientPreferredDate = hasPatientPreferredDate ? body.patientPreferredDate : null
+    const hasPatientPreferredTime =
+      body.patientPreferredTime !== undefined &&
+      body.patientPreferredTime !== null &&
+      body.patientPreferredTime !== ''
+    const patientPreferredTime = hasPatientPreferredTime ? body.patientPreferredTime : null
+    const hasPreferredTime =
+      body.preferredTime !== undefined &&
+      body.preferredTime !== null &&
+      body.preferredTime !== ''
+    const preferredTime = hasPreferredTime ? body.preferredTime : null
 
     if (hasDoctor && (!doctor || !doctorOptions.has(doctor))) {
       return { error: 'Choose a doctor from the list.' }
@@ -100,13 +118,30 @@ export function validateEnquiry(body) {
     ) {
       return { error: 'Choose a valid appointment date that is today or later.' }
     }
-    if (!patientAvailability) {
-      return { error: 'Tell us when you are available for an appointment (up to 160 characters).' }
+    if (
+      requirePatientAvailability &&
+      (!hasPatientPreferredDate || !hasPatientPreferredTime)
+    ) {
+      return { error: 'Choose your preferred availability date and time.' }
+    }
+    if (
+      hasPatientPreferredDate &&
+      (!isValidDate(patientPreferredDate) || patientPreferredDate < getIndiaToday())
+    ) {
+      return { error: 'Choose a valid availability date that is today or later.' }
+    }
+    if (hasPatientPreferredTime && !isValidTime(patientPreferredTime)) {
+      return { error: 'Choose a valid preferred availability time.' }
+    }
+    if (hasPreferredTime && !isValidTime(preferredTime)) {
+      return { error: 'Choose a valid confirmed appointment time.' }
     }
 
     if (doctor) enquiry.doctor = doctor
     if (preferredDate) enquiry.preferredDate = preferredDate
-    enquiry.patientAvailability = patientAvailability
+    if (preferredTime) enquiry.preferredTime = preferredTime
+    if (patientPreferredDate) enquiry.patientPreferredDate = patientPreferredDate
+    if (patientPreferredTime) enquiry.patientPreferredTime = patientPreferredTime
     const message = getText(body.message, 1000)
     if (body.message && !message) {
       return { error: 'Keep your note under 1000 characters.' }
@@ -318,7 +353,7 @@ export function createApp({
       const validation = validateEnquiry({
         ...request.body,
         type: existing.type,
-      })
+      }, { requirePatientAvailability: false })
       if (validation.error) {
         return response.status(400).json({ error: validation.error })
       }
@@ -328,7 +363,9 @@ export function createApp({
         phone,
         doctor,
         preferredDate,
-        patientAvailability,
+        preferredTime,
+        patientPreferredDate,
+        patientPreferredTime,
         message,
       } = validation.enquiry
       const rawFollowUpNote = request.body.followUpNote
@@ -348,8 +385,10 @@ export function createApp({
         Object.assign(updatedFields, {
           doctor: doctor || null,
           preferredDate: preferredDate || null,
-          patientAvailability,
-          preferredTime: null,
+          preferredTime: preferredTime || null,
+          patientPreferredDate: patientPreferredDate || existing.patientPreferredDate || null,
+          patientPreferredTime: patientPreferredTime || existing.patientPreferredTime || null,
+          patientAvailability: null,
           nextAvailable: null,
           message: message || null,
         })
@@ -409,9 +448,12 @@ export function createApp({
         if (!enquiry) {
           return response.status(404).json({ error: 'Enquiry not found.' })
         }
-        if (enquiry.type === 'appointment' && (!enquiry.doctor || !enquiry.preferredDate)) {
+        if (
+          enquiry.type === 'appointment' &&
+          (!enquiry.doctor || !enquiry.preferredDate || !enquiry.preferredTime)
+        ) {
           return response.status(400).json({
-            error: 'Assign an available doctor and appointment date before confirming.',
+            error: 'Assign an available doctor, appointment date, and time before confirming.',
           })
         }
       }
